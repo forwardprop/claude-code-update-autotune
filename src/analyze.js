@@ -13,7 +13,7 @@ function makeId(parts) {
   return crypto.createHash('sha1').update(JSON.stringify(parts)).digest('hex').slice(0, 6);
 }
 
-const REMOVED_RE = /\bRemoved\s+(?:the\s+)?`([^`]+)`\s+(?:setting|key)\b/g;
+export const REMOVED_RE = /\bRemoved\s+(?:the\s+)?`([^`]+)`\s+(?:setting|key)\b/g;
 
 function esc(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

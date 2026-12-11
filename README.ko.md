@@ -9,4 +9,6 @@ Claude Code가 업데이트되면, 그 버전의 변경 기록(CHANGELOG)을 읽
 - **되돌리기:** 적용 전 파일을 `~/.cc-tune/backups/`에 저장하고, `cc-tune undo`가 바이트 단위로 원래대로 돌려놓습니다. 적용 뒤에 직접 고친 내용이 있으면 덮어쓰지 않고 멈춥니다.
 - **세션 시작 때 자동 확인:** `cc-tune install-hook`으로 SessionStart 훅을 걸면, 업데이트 뒤 첫 세션에서 한 줄 알림을 띄웁니다. `cc-tune config autoApply safe`를 켜면 보안과 무관한 변경만 알아서 적용하고 되돌리는 방법을 알려 줍니다.
 
+- **시연 영상 찍기:** 새 버전이 안 나왔어도 `cc-tune demo`로 가짜 설정 파일을 만들고, 명령마다 `--demo`를 붙이면 감지, 미리보기, 승인, 되돌리기를 그대로 보여 줄 수 있습니다. 진짜 설정과 `~/.cc-tune`은 읽지도 쓰지도 않고, 화면에는 시연 폴더가 `[demo]`, 홈 폴더가 `~`로 나옵니다. 다 찍으면 `cc-tune demo --clean`으로 지웁니다.
+
 자세한 사용법은 [README.md](README.md)를 보세요.

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { runCheck, plan, commitItems, markApplied } from './core.js';
 import { runHook, autoApplyAfterCheck, installHookSuggestion, uninstallHookSuggestions } from './hook.js';
@@ -6,6 +7,7 @@ import { undo, listTransactions } from './transaction.js';
 import { loadPending, loadState, loadConfig, saveConfig, CONFIG_KEYS } from './state.js';
 import { readAllSettings } from './settings.js';
 import { settingsPaths, SCOPES } from './paths.js';
+import { demoRoot, demoEnv, demoProject, loadDemo, setupDemo, cleanDemo } from './demo.js';
 import { makeColors, colorEnabled, renderSuggestion, renderChange, makePrompter, truncate } from './ui.js';
 
 const HELP = `cc-tune: settings suggestions for each Claude Code update
@@ -20,6 +22,7 @@ Usage:
   cc-tune uninstall-hook   Remove that hook
   cc-tune config [k v]     Show or set options (autoApply: off|safe, ai: true|false)
   cc-tune hook             What the SessionStart hook runs (prints JSON for Claude Code)
+  cc-tune demo             Set up a made-up settings file for recording a demo (--clean removes it)
 
 Options:
   --since <ver>     Check releases after this version (default: last seen; "none" = only the current one)
@@ -31,13 +34,14 @@ Options:
   --reference <f>   Read the settings reference from a file instead of the docs site
   --yes, -y         Apply non-sensitive changes without asking (security items are never applied this way)
   --force           With undo: undo even if the files changed since
+  --demo            Use the demo folder from cc-tune demo instead of your real settings
   --json            Print machine-readable output
   --no-color        No colors
   --help, -h        This help
   --version, -V     cc-tune's version
 `;
 
-const BOOL_FLAGS = new Set(['ai', 'yes', 'force', 'json', 'no-color', 'help', 'version', 'quiet', 'auto-apply-safe']);
+const BOOL_FLAGS = new Set(['ai', 'yes', 'force', 'json', 'no-color', 'help', 'version', 'quiet', 'auto-apply-safe', 'demo', 'clean']);
 const SHORT = { y: 'yes', h: 'help', V: 'version', q: 'quiet' };
 
 export function parseArgs(argv) {
@@ -294,10 +298,57 @@ async function cmdHook(ctx) {
   return 0;
 }
 
+// In demo mode, show the demo folder as [demo] so its location never appears
+// on screen, and point the hints at the demo commands.
+function maskingStream(out, root, { hints = false, home = os.homedir() } = {}) {
+  return {
+    write(s) {
+      let t = String(s).split(root).join('[demo]');
+      if (hints && home && home.length > 1) t = t.split(home).join('~');
+      if (hints) t = t.replace(/\bcc-tune (apply|undo|check)\b/g, 'cc-tune --demo $1');
+      return out.write(t);
+    },
+    get isTTY() {
+      return out.isTTY;
+    },
+  };
+}
+
+async function cmdDemo(opts, ctx) {
+  const { out, c, env } = ctx;
+  if (opts.clean) {
+    const removed = cleanDemo(env);
+    out.write(removed ? 'Demo folder removed.\n' : 'No demo folder to remove.\n');
+    return 0;
+  }
+  const d = await setupDemo({ env, changelog: opts.changelog, reference: opts.reference, fetchImpl: ctx.fetchImpl });
+  const shown = maskingStream(out, d.root);
+  shown.write(`${c.bold('Demo ready.')} Nothing here reads or changes your real settings.\n`);
+  shown.write(c.dim(`  Demo settings: [demo]/claude/settings.json\n`));
+  shown.write(c.dim(`  Pretends you last saw Claude Code ${d.from} and now have ${d.to}${d.removedKey ? ` (${d.removedIn} removed \`${d.removedKey}\`)` : ''}.\n\n`));
+  shown.write('Record these:\n');
+  shown.write(`  ${c.cyan('cc-tune --demo')}               ${c.dim('finds the update and lists suggestions')}\n`);
+  shown.write(`  ${c.cyan('cc-tune --demo apply')}         ${c.dim('preview, one yes, backup, apply')}\n`);
+  shown.write(`  ${c.cyan('cc-tune --demo install-hook')}  ${c.dim('a security-sensitive change: asks you to type yes')}\n`);
+  shown.write(`  ${c.cyan('cc-tune --demo undo')}          ${c.dim('puts the last change set back (run it again for the one before)')}\n`);
+  shown.write(`\nRun ${c.cyan('cc-tune demo')} again to start over, or ${c.cyan('cc-tune demo --clean')} to remove it.\n`);
+  return 0;
+}
+
 export async function main(argv, io = {}) {
-  const out = io.stdout || process.stdout;
-  const env = io.env || process.env;
+  let out = io.stdout || process.stdout;
+  let env = io.env || process.env;
   const opts = parseArgs(argv);
+  if (opts.demo) {
+    const d = loadDemo(env);
+    if (!d) throw new Error('no demo set up yet. Run cc-tune demo first.');
+    out = maskingStream(out, demoRoot(env), { hints: true });
+    env = demoEnv(env);
+    opts.project = demoProject(io.env || process.env);
+    opts.to ??= d.to;
+    opts.changelog ??= d.changelog || undefined;
+    opts.reference ??= d.reference || undefined;
+  }
   const c = makeColors(!opts['no-color'] && !opts.json && colorEnabled(out, env));
   const ctx = {
     out,
@@ -337,6 +388,9 @@ export async function main(argv, io = {}) {
       return cmdInstallHook(opts, ctx, false);
     case 'hook':
       return cmdHook(ctx);
+    case 'demo':
+      if (opts.demo) throw new Error('use cc-tune demo without --demo');
+      return cmdDemo(opts, ctx);
     default:
       throw new Error(`unknown command ${cmd}. Try cc-tune --help`);
   }

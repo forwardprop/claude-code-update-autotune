@@ -114,8 +114,24 @@ Even with `autoApply safe`, security-sensitive changes wait for you.
 | `cc-tune install-hook` / `uninstall-hook` | Add or remove the SessionStart hook |
 | `cc-tune config [key value]` | `autoApply`: `off` or `safe`; `ai`: `true` or `false` |
 | `cc-tune hook` | What the hook runs; prints `{"systemMessage": ...}` for Claude Code |
+| `cc-tune demo` | Set up a made-up settings file for a demo (`--clean` removes it) |
 
 Options: `--since <ver>`, `--to <ver>` (treat this as the installed version), `--scope user|project|local`, `--project <dir>`, `--changelog <file>`, `--reference <file>`, `--json`, `--no-color`.
+
+### Record a demo
+
+You don't need a fresh Claude Code release to show the whole flow. `cc-tune demo` builds a throwaway folder with a made-up settings file and pretends you last saw an older version: it picks the newest release note that removes a setting and puts that setting in the demo file. Add `--demo` to any command to use that folder instead of your real settings.
+
+```sh
+cc-tune demo                  # set up (reads the real changelog)
+cc-tune --demo                # detect the update, list suggestions
+cc-tune --demo apply          # preview, one yes, backup, apply
+cc-tune --demo install-hook   # a security-sensitive change: you type "yes"
+cc-tune --demo undo           # put it back (again for the change before)
+cc-tune demo --clean          # remove the demo folder
+```
+
+In demo mode your real settings and `~/.cc-tune` are never read or written, the demo folder shows as `[demo]`, and your home folder shows as `~`. `CC_TUNE_DEMO_DIR` moves the demo folder.
 
 ## Where things live
 
