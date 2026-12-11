@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { backtickTokens } from './changelog.js';
 import { notEditable, refInfo } from './reference.js';
 import { verifyProposal, proposalToSuggestion } from './analyze.js';
+import { claudeCommand } from './version.js';
 
 // Values under these keys can hold secrets. They never leave the machine in a prompt.
 const REDACT = [/^env$/, /Helper$/, /AuthRefresh$/, /CredentialExport$/, /token/i, /secret/i, /password/i, /key$/i];
@@ -84,8 +85,7 @@ export function extractProposals(stdout) {
 }
 
 export function runClaude(prompt, { env = process.env, timeoutMs = 180000 } = {}) {
-  const cmd = env.CC_TUNE_CLAUDE_CMD || 'claude';
-  const args = [
+  const [file, args] = claudeCommand([
     '-p',
     '--output-format', 'json',
     '--tools', '',
@@ -93,9 +93,9 @@ export function runClaude(prompt, { env = process.env, timeoutMs = 180000 } = {}
     '--no-session-persistence',
     '--strict-mcp-config',
     '--settings', JSON.stringify({ disableAllHooks: true }),
-  ];
+  ], env);
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, {
+    const child = spawn(file, args, {
       env: { ...env, CC_TUNE_CHILD: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
@@ -109,7 +109,7 @@ export function runClaude(prompt, { env = process.env, timeoutMs = 180000 } = {}
     child.stderr.on('data', (d) => (err += d));
     child.on('error', (e) => {
       clearTimeout(timer);
-      reject(new Error(`could not run ${cmd}: ${e.message}`));
+      reject(new Error(`could not run ${file}: ${e.message}`));
     });
     child.on('close', (code) => {
       clearTimeout(timer);

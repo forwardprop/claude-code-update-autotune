@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { sandbox, run, SRC } from './helpers.js';
 import { runHook } from '../src/hook.js';
 import { loadState, saveState, saveConfig, loadPending } from '../src/state.js';
@@ -118,8 +119,8 @@ test('hook: tells you about an update, reminds at most daily, stays quiet in its
   // The hook downloads nothing in tests: point the cache at the fixtures.
   const cache = path.join(sb.env.CC_TUNE_HOME, 'cache');
   fs.mkdirSync(cache, { recursive: true });
-  fs.copyFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures', 'CHANGELOG.md'), path.join(cache, 'changelog.md'));
-  fs.copyFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures', 'settings-reference.md'), path.join(cache, 'settings-reference.md'));
+  fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'CHANGELOG.md'), path.join(cache, 'changelog.md'));
+  fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'settings-reference.md'), path.join(cache, 'settings-reference.md'));
 
   const env = { ...sb.env, FAKE_CLAUDE_VERSION: '3.0.2' };
   const now = Date.now();
@@ -137,7 +138,7 @@ test('hook with autoApply=safe applies safe changes and says how to undo', async
   saveConfig({ autoApply: 'safe', ai: false }, sb.env);
   const cache = path.join(sb.env.CC_TUNE_HOME, 'cache');
   fs.mkdirSync(cache, { recursive: true });
-  const fx = path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures');
+  const fx = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
   fs.copyFileSync(path.join(fx, 'CHANGELOG.md'), path.join(cache, 'changelog.md'));
   fs.copyFileSync(path.join(fx, 'settings-reference.md'), path.join(cache, 'settings-reference.md'));
   const m = await runHook({ env: { ...sb.env, FAKE_CLAUDE_VERSION: '3.0.2' } });
