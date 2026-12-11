@@ -105,6 +105,8 @@ test('install-hook needs a typed yes, and can be undone', async () => {
   const no = await run(sb, ['install-hook', '--command', 'cc-tune hook'], { answers: ['y'] });
   assert.equal(no.code, 1);
   assert.equal(sb.readUser().hooks, undefined);
+  assert.match(no.stdout, /asked for with: cc-tune install-hook/);
+  assert.doesNotMatch(no.stdout, /changelog -/);
   await run(sb, ['install-hook', '--command', 'cc-tune hook'], { answers: ['yes'] });
   assert.equal(sb.readUser().hooks.SessionStart[0].hooks[0].command, 'cc-tune hook');
   const again = await run(sb, ['install-hook', '--command', 'cc-tune hook']);

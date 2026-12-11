@@ -9,7 +9,7 @@ import { loadPending, loadState, loadConfig, saveConfig, CONFIG_KEYS } from './s
 import { readAllSettings } from './settings.js';
 import { settingsPaths, SCOPES } from './paths.js';
 import { demoRoot, demoEnv, demoProject, loadDemo, setupDemo, cleanDemo } from './demo.js';
-import { makeColors, colorEnabled, renderSuggestion, renderChange, makePrompter, truncate } from './ui.js';
+import { makeColors, colorEnabled, renderSuggestion, renderChange, makePrompter, truncate, sourceText } from './ui.js';
 
 const HELP = `cc-tune: settings suggestions for each Claude Code update
 
@@ -146,7 +146,7 @@ async function confirmAndCommit({ safe, sensitive }, opts, ctx, note) {
       out.write(`${c.bold('These changes will be written:')}\n`);
       for (const it of safe) {
         out.write(`  ${renderChange(it.suggestion.change, it.suggestion.before, c)}  ${c.dim(it.path)}\n`);
-        out.write(c.dim(`      from changelog ${it.suggestion.source.version}: "${truncate(it.suggestion.source.entry, 120)}"\n`));
+        out.write(c.dim(`      from ${sourceText(it.suggestion.source, 120)}\n`));
       }
       let ok = !!opts.yes;
       if (!ok) {

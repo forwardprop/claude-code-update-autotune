@@ -41,6 +41,12 @@ export function truncate(s, n = 160) {
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 }
 
+// Hook changes come from a cc-tune command, not a changelog line (version '-').
+export function sourceText(source, n) {
+  if (source.version === '-') return `asked for with: ${source.entry}`;
+  return `changelog ${source.version}: "${truncate(source.entry, n)}"`;
+}
+
 export function renderSuggestion(s, c, { index } = {}) {
   const lines = [];
   const tag = index !== undefined ? c.bold(`[${index}]`) + ' ' : '';
@@ -50,7 +56,7 @@ export function renderSuggestion(s, c, { index } = {}) {
     lines.push(`${tag}${c.bold(s.key)}  ${c.dim(`(${s.scope})`)}`);
   }
   if (s.reason) lines.push(`    ${s.reason}`);
-  lines.push(c.dim(`    changelog ${s.source.version}: "${truncate(s.source.entry)}"`));
+  lines.push(c.dim(`    ${sourceText(s.source)}`));
   if (s.more && s.more.length) {
     lines.push(c.dim(`    + ${s.more.length} more note${s.more.length > 1 ? 's' : ''} about it (${s.more.map((m) => m.version).join(', ')})`));
   }
