@@ -91,7 +91,7 @@ LOW    hooks: 1 command  (project settings)
        This shared project file runs commands on your machine. Read them before you trust the project.
 ```
 
-It looks for bypass-permissions mode, allow rules that cover a whole tool (`Bash`, `Edit`, `WebFetch`), the same loosening keys that `apply` warns about, secret-looking `env` names in the shared `.claude/settings.json` (the value is never printed), and hook commands in that file. These are cc-tune's own rules, not an official list. `--json` prints the findings for scripts.
+It looks for bypass-permissions mode, allow rules that cover a whole tool (`Bash`, `Edit`, `WebFetch`), the same loosening keys that `apply` warns about, secret-looking `env` names in the shared `.claude/settings.json` (the value is never printed), and hook commands in that file. Every run also lists which files it read and each check it made, so a clean result still shows what was looked at. It does not see options given when Claude Code starts (such as `--dangerously-skip-permissions`), permission modes switched inside a session, or managed (organization) settings. These are cc-tune's own rules, not an official list. `--json` prints the findings, the checks and the files for scripts.
 
 ## Undo
 

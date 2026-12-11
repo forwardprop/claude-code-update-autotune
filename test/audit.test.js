@@ -63,10 +63,27 @@ test('cc-tune audit prints findings, changes nothing, and works in --json', asyn
   assert.equal(fs.readFileSync(sb.userFile, 'utf8'), before);
   assert.ok(!fs.existsSync(path.join(sb.env.CC_TUNE_HOME, 'backups')));
 
-  const j = await run(sb, ['audit', '--json', '--project', sb.project]);
-  assert.equal(JSON.parse(j.stdout).findings.length, 2);
+  assert.match(r.stdout, /! Allow rules that cover a whole tool .*\(1 found\)/);
+  assert.match(r.stdout, /✓ Hook commands in the shared project file/);
 
+  const j = JSON.parse((await run(sb, ['audit', '--json', '--project', sb.project])).stdout);
+  assert.equal(j.findings.length, 2);
+  assert.equal(j.checked.find((x) => x.id === 'project-secrets').findings, 1);
+  assert.equal(j.files.filter((f) => f.exists).length, 2);
+  assert.match(j.notChecked, /permission modes switched inside a session/);
+});
+
+test('a clean audit still says what it read and checked, and what it cannot see', async () => {
   const clean = sandbox({ model: 'opus' });
   const c = await run(clean, ['audit', '--project', clean.project]);
-  assert.match(c.stdout, /Nothing loosened found/);
+  assert.match(c.stdout, /1 file read/);
+  assert.match(c.stdout, /read\s+user\s/);
+  assert.match(c.stdout, /no file project /);
+  assert.equal((c.stdout.match(/✓ /g) || []).length, 5);
+  assert.match(c.stdout, /Not checked: options given when Claude Code starts/);
+  assert.match(c.stdout, /All 5 checks passed/);
+
+  const empty = sandbox();
+  const e = await run(empty, ['audit', '--project', empty.project]);
+  assert.match(e.stdout, /No settings files found, so Claude Code runs with its defaults/);
 });

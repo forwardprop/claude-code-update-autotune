@@ -7,6 +7,20 @@ import { LOOSEN_RULES } from './safety.js';
 
 const ORDER = { high: 0, medium: 1, low: 2 };
 
+// What audit looks at, in the order it reports them, so a clean result still
+// says what was checked.
+export const AUDIT_CHECKS = [
+  { id: 'bypass', label: 'Bypass-permissions or other less-asking default mode (permissions.defaultMode)' },
+  { id: 'broad-allow', label: 'Allow rules that cover a whole tool (Bash, Edit, Write, WebFetch)' },
+  { id: 'protections', label: `Settings that switch a protection off (${LOOSEN_RULES.length - 1} keys: sandbox, permission prompts, MCP auto-approve, ...)` },
+  { id: 'project-secrets', label: 'Secret-looking env values in the shared project file (.claude/settings.json)' },
+  { id: 'project-hooks', label: 'Hook commands in the shared project file' },
+];
+
+// What audit cannot see, said once in its output.
+export const AUDIT_LIMITS =
+  'Not checked: options given when Claude Code starts (such as --dangerously-skip-permissions), permission modes switched inside a session, and managed (organization) settings.';
+
 // Why each loosened key matters, and how much. Keys not listed here are "medium".
 const KEY_NOTES = {
   'permissions.defaultMode': {
@@ -59,20 +73,20 @@ export function auditSettings(files) {
     const f = files[scope];
     if (!f || !f.exists) continue;
     const data = f.data || {};
-    const add = (severity, key, shown, why) => findings.push({ severity, scope, path: f.path, key, shown, why });
+    const add = (check, severity, key, shown, why) => findings.push({ check, severity, scope, path: f.path, key, shown, why });
 
     for (const rule of LOOSEN_RULES) {
       const v = getPath(data, rule.key);
       if (v !== undefined && rule.when(v)) {
         const n = note(rule.key, v);
-        add(n.severity, rule.key, JSON.stringify(v), n.why);
+        add(rule.key === 'permissions.defaultMode' ? 'bypass' : 'protections', n.severity, rule.key, JSON.stringify(v), n.why);
       }
     }
 
     const allow = getPath(data, 'permissions.allow');
     for (const entry of Array.isArray(allow) ? allow : []) {
       const hit = BROAD_ALLOW.find((b) => typeof entry === 'string' && b.re.test(entry.trim()));
-      if (hit) add(hit.severity, 'permissions.allow', JSON.stringify(entry), hit.why);
+      if (hit) add('broad-allow', hit.severity, 'permissions.allow', JSON.stringify(entry), hit.why);
     }
 
     if (scope === 'project') {
@@ -80,12 +94,12 @@ export function auditSettings(files) {
       const env = getPath(data, 'env');
       for (const [name, value] of Object.entries(env && typeof env === 'object' ? env : {})) {
         if (SECRET_NAME.test(name) && typeof value === 'string' && value.trim() !== '') {
-          add('high', `env.${name}`, '<value hidden>', 'Looks like a secret in a file that is usually committed to git. Move it to settings.local.json or your shell.');
+          add('project-secrets', 'high', `env.${name}`, '<value hidden>', 'Looks like a secret in a file that is usually committed to git. Move it to settings.local.json or your shell.');
         }
       }
       const n = countHookCommands(getPath(data, 'hooks'));
       if (n) {
-        add('low', 'hooks', `${n} command${n > 1 ? 's' : ''}`, 'This shared project file runs commands on your machine. Read them before you trust the project.');
+        add('project-hooks', 'low', 'hooks', `${n} command${n > 1 ? 's' : ''}`, 'This shared project file runs commands on your machine. Read them before you trust the project.');
       }
     }
   }

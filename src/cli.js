@@ -9,7 +9,7 @@ import { loadPending, loadState, loadConfig, saveConfig, CONFIG_KEYS } from './s
 import { readAllSettings } from './settings.js';
 import { settingsPaths, SCOPES } from './paths.js';
 import { demoRoot, demoEnv, demoProject, loadDemo, setupDemo, cleanDemo } from './demo.js';
-import { auditSettings } from './audit.js';
+import { auditSettings, AUDIT_CHECKS, AUDIT_LIMITS } from './audit.js';
 import { makeColors, colorEnabled, renderSuggestion, renderChange, makePrompter, truncate, sourceText } from './ui.js';
 
 const HELP = `cc-tune: settings suggestions for each Claude Code update
@@ -265,24 +265,37 @@ function cmdAudit(opts, ctx) {
   const { out, c, env } = ctx;
   const { files } = readAllSettings({ env, projectDir: opts.project || process.cwd() });
   const findings = auditSettings(files);
+  const fileList = SCOPES.map((scope) => ({ scope, path: files[scope].path, exists: files[scope].exists }));
+  const checked = AUDIT_CHECKS.map((ch) => ({ ...ch, findings: findings.filter((f) => f.check === ch.id).length }));
   if (opts.json) {
-    out.write(`${JSON.stringify({ findings }, null, 2)}\n`);
+    out.write(`${JSON.stringify({ findings, checked, files: fileList, notChecked: AUDIT_LIMITS }, null, 2)}\n`);
     return 0;
   }
-  const read = Object.values(files).filter((f) => f.exists).length;
+  const read = fileList.filter((f) => f.exists).length;
   out.write(`${c.bold('Security check of your Claude Code settings')} ${c.dim(`(${read} file${read === 1 ? '' : 's'} read, nothing changed)`)}\n\n`);
-  if (!findings.length) {
-    out.write(c.green('Nothing loosened found in your user, project or local settings.\n'));
-    return 0;
-  }
   const tag = { high: c.red('HIGH  '), medium: c.yellow('MEDIUM'), low: c.dim('LOW   ') };
   for (const f of findings) {
     out.write(`${tag[f.severity]} ${c.bold(f.key)}: ${f.shown}  ${c.dim(`(${f.scope} settings)`)}\n`);
     out.write(`       ${f.why}\n`);
     out.write(c.dim(`       ${f.path}\n`));
   }
+  if (findings.length) out.write('\n');
+
+  out.write(`${c.bold('Files')}\n`);
+  for (const f of fileList) out.write(`  ${f.exists ? 'read   ' : c.dim('no file')} ${f.scope.padEnd(7)} ${c.dim(f.path)}\n`);
+  out.write(`\n${c.bold('Checked')}\n`);
+  for (const ch of checked) {
+    out.write(ch.findings ? `  ${c.red('!')} ${ch.label} ${c.red(`(${ch.findings} found)`)}\n` : `  ${c.green('✓')} ${ch.label}\n`);
+  }
+  out.write(c.dim(`  ${AUDIT_LIMITS}\n`));
+  out.write('\n');
+
+  if (!findings.length) {
+    out.write(c.green(read ? `All ${checked.length} checks passed: nothing loosened in your settings files.\n` : 'No settings files found, so Claude Code runs with its defaults. Nothing loosened.\n'));
+    return 0;
+  }
   const count = (sev) => findings.filter((f) => f.severity === sev).length;
-  out.write(`\n${findings.length} finding${findings.length === 1 ? '' : 's'}: ${count('high')} high, ${count('medium')} medium, ${count('low')} low.\n`);
+  out.write(`${findings.length} finding${findings.length === 1 ? '' : 's'}: ${count('high')} high, ${count('medium')} medium, ${count('low')} low.\n`);
   out.write(c.dim("These are cc-tune's own rules, not an official list. cc-tune changes nothing here; edit the file yourself if you agree.\n"));
   return 0;
 }
