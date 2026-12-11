@@ -73,6 +73,14 @@ Every apply is one change set. Before writing, cc-tune saves the files it will t
 
 Requires Node.js 18.17 or later. No dependencies.
 
+The tests run in CI on Linux, macOS and Windows with Node 18, 20 and 22, and cc-tune has been used on Linux. **On Windows, real use is not confirmed yet.** Not checked there:
+
+- finding `claude`: the native installer's `claude.exe` should be found; an npm-installed `claude.cmd` probably is not
+- whether Claude Code runs the SessionStart hook command that `cc-tune install-hook` adds
+- backups in `~/.cc-tune/backups/` are written owner-only (mode 600) on Linux and macOS; Windows ignores that mode, so they get the folder's default permissions
+
+Reports from Windows users are welcome.
+
 ```sh
 # from a clone; installs the `cc-tune` command
 git clone https://github.com/forwardprop/claude-code-update-autotune && cd claude-code-update-autotune && npm install -g .
