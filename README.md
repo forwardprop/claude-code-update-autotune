@@ -8,6 +8,8 @@
 
 The command is `cc-tune`. It notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
 
+> cc-tune is an independent community tool. It is not made, endorsed or supported by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to say what this tool works with.
+
 ```
 $ cc-tune
 Claude Code 2.1.250 → 2.1.345 (78 releases read)
@@ -178,4 +180,4 @@ Tests run against fixtures in `test/fixtures/` and a fake `claude` command, so t
 
 ## License
 
-MIT
+MIT. Not affiliated with Anthropic.
