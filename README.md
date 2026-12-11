@@ -1,12 +1,25 @@
 # claude-code-update-autotune
 
+[![test](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml/badge.svg)](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node >= 18.17](https://img.shields.io/badge/node-%3E%3D18.17-brightgreen) ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+
+**Auto-detect Claude Code updates and apply the settings changes they call for, with one-command undo.**
+
+The command is `cc-tune`. When Claude Code has a new version, it reads the changelog, compares it with your `settings.json` files, and shows what is worth changing, quoting the changelog line behind each suggestion. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back. `cc-tune audit` checks the settings you have now for loosened security.
+
+## Try it in one line
+
+No install, no clone (needs Node.js 18.17+ and git):
+
+```sh
+npx -y github:forwardprop/claude-code-update-autotune audit   # read-only security check of your current settings
+npx -y github:forwardprop/claude-code-update-autotune demo    # a made-up settings file to try the whole flow safely
+```
+
+To keep using it this way, `alias cc-tune='npx -y github:forwardprop/claude-code-update-autotune'` (bash/zsh) makes every command below work as written, for example `cc-tune --demo` after the demo is set up.
+
 ![cc-tune in demo mode: detect an update, apply one change with a backup, install the hook with a typed yes, then undo both](docs/demo.gif)
 
 <sub>Recorded with `cc-tune demo` and `--demo`: a made-up settings file in a throwaway folder, never your real settings. See [Record a demo](#record-a-demo).</sub>
-
-**Auto-detect Claude Code updates and apply the settings changes they call for.**
-
-The command is `cc-tune`. It notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
 
 > cc-tune is an independent community tool. It is not made, endorsed or supported by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to say what this tool works with.
 
@@ -60,6 +73,26 @@ Changes to permissions, the sandbox, hooks, MCP, authentication, `env`, helper c
 - If a change loosens security (allows more commands, turns the sandbox off, removes a deny rule, adds a hook or helper command, ...), it says so in red before you answer.
 - Installing cc-tune's own hook is a hooks change, so it goes through the same typed `yes`.
 
+## Check what is loose right now
+
+Updates are not the only way settings drift. `cc-tune audit` reads your user, project and local settings and lists anything that switches a protection off or lets Claude Code do more without asking. It changes nothing.
+
+```
+$ cc-tune audit
+Security check of your Claude Code settings (2 files read, nothing changed)
+
+HIGH   permissions.allow: "Bash"  (user settings)
+       Lets Claude Code run any shell command without asking.
+HIGH   env.OPENAI_API_KEY: <value hidden>  (project settings)
+       Looks like a secret in a file that is usually committed to git. Move it to settings.local.json or your shell.
+MEDIUM skipDangerousModePermissionPrompt: true  (user settings)
+       Skips the warning before bypass-permissions mode.
+LOW    hooks: 1 command  (project settings)
+       This shared project file runs commands on your machine. Read them before you trust the project.
+```
+
+It looks for bypass-permissions mode, allow rules that cover a whole tool (`Bash`, `Edit`, `WebFetch`), the same loosening keys that `apply` warns about, secret-looking `env` names in the shared `.claude/settings.json` (the value is never printed), and hook commands in that file. These are cc-tune's own rules, not an official list. `--json` prints the findings for scripts.
+
 ## Undo
 
 Every apply is one change set. Before writing, cc-tune saves the files it will touch in `~/.cc-tune/backups/<id>/`.
@@ -91,6 +124,7 @@ git clone https://github.com/forwardprop/claude-code-update-autotune && cd claud
 ```sh
 cc-tune                     # what changed since the last check (first run: the current release only)
 cc-tune --since 2.1.300     # look further back
+cc-tune audit               # read-only check of your current settings for loosened security
 cc-tune status              # list what is still waiting (new settings and notes stay here: apply only writes changes)
 cc-tune apply               # preview, then one approval; security items one by one
 cc-tune apply 15157b        # only these suggestion ids
@@ -126,6 +160,7 @@ Even with `autoApply safe`, security-sensitive changes wait for you.
 | `cc-tune undo [id]` | Revert a change set (`--force` if the files changed since) |
 | `cc-tune history` | List change sets |
 | `cc-tune status` | Last seen version, options, and every suggestion still waiting |
+| `cc-tune audit` | Read-only check of your current settings for loosened security (`--json` for scripts) |
 | `cc-tune install-hook` / `uninstall-hook` | Add or remove the SessionStart hook |
 | `cc-tune config [key value]` | `autoApply`: `off` or `safe`; `ai`: `true` or `false` |
 | `cc-tune hook` | What the hook runs; prints `{"systemMessage": ...}` for Claude Code |
@@ -175,7 +210,7 @@ There are good tools nearby, and cc-tune tries to do one narrow thing well:
 
 - **Release-note summary hooks** tell you what is new at startup. cc-tune also compares with your settings and applies changes.
 - **Setup-optimizer skills** ask Claude to review your configuration against the changelog. cc-tune is a plain CLI whose suggestions are mechanically checked against the changelog and the settings reference, with one-command undo and a hook trigger.
-- **Security scanners** audit what you already have. cc-tune focuses on what an update changes, and treats security changes as opt-in, one at a time.
+- **Security scanners** audit what you already have, in more depth. cc-tune's `audit` is a quick first look; its focus is what an update changes, with security changes opt-in, one at a time.
 
 If you know a tool that should be listed here, please open an issue.
 
