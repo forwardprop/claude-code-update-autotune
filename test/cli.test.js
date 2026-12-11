@@ -126,6 +126,7 @@ test('hook: tells you about an update, reminds at most daily, stays quiet in its
   const now = Date.now();
   const m1 = await runHook({ env, now });
   assert.match(m1, /Claude Code 3\.0\.2: 1 change to review/);
+  assert.match(m1, /cc-tune status to see them, cc-tune apply to apply them/);
   assert.equal(await runHook({ env, now: now + 1000 }), null);
   assert.match(await runHook({ env, now: now + 2 * 86400000 }), /still waiting/);
   assert.equal(await runHook({ env: { ...env, CC_TUNE_CHILD: '1' } }), null);
@@ -183,4 +184,25 @@ test('background AI check with --auto-apply-safe; the next hook run says what it
   const m = await runHook({ env: { ...sb.env, FAKE_CLAUDE_VERSION: '3.0.2' } });
   assert.match(m, /applied 1 settings change after Claude Code 3\.0\.2\. Undo: cc-tune undo/);
   assert.match(m, /still waiting/);
+});
+
+// The hook's first run reads cached sources, and a cached settings reference
+// this small is replaced by the bundled one, so make the waiting suggestions
+// with check (which takes the fixture files) and let the hook remind.
+test('with only new settings waiting, the hook points at status, and apply says why it has nothing', async () => {
+  const sb = sandbox({});
+  await run(sb, ['check', '--to', '3.0.2', '--since', '3.0.0', ...SRC]);
+  const m = await runHook({ env: { ...sb.env, FAKE_CLAUDE_VERSION: '3.0.2' } });
+  assert.match(m, /still waiting since Claude Code 3\.0\.2: 3 new settings\. Run cc-tune status to see them\./);
+  assert.doesNotMatch(m, /cc-tune apply/);
+
+  const apply = await run(sb, ['apply']);
+  assert.match(apply.stdout, /Nothing to apply: the 3 waiting suggestions are for you to read/);
+  assert.match(apply.stdout, /Run cc-tune status to see them/);
+
+  const status = await run(sb, ['status']);
+  assert.match(status.stdout, /Suggestions waiting: 3/);
+  assert.match(status.stdout, /New settings to look at/);
+  assert.match(status.stdout, /quietMode/);
+  assert.equal(sb.readUser().quietMode, undefined, 'nothing was written');
 });

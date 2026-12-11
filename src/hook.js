@@ -92,6 +92,12 @@ function summary(pending) {
   return parts.join(', ');
 }
 
+// apply only writes changes; new settings and notes are for reading, which
+// status shows. Point at the command that can show what is waiting.
+function nextStep(pending) {
+  return counts(pending).changes ? 'Run cc-tune status to see them, cc-tune apply to apply them.' : 'Run cc-tune status to see them.';
+}
+
 // Runs from the SessionStart hook. Must be quick and must never break a session:
 // every failure turns into a short message, never a non-zero exit.
 export async function runHook({ env = process.env, now = Date.now(), spawnBackground = defaultSpawn } = {}) {
@@ -118,23 +124,25 @@ export async function runHook({ env = process.env, now = Date.now(), spawnBackgr
       const args = ['check', '--ai', '--quiet', '--to', current, '--since', from || 'none'];
       if (config.autoApply === 'safe') args.push('--auto-apply-safe');
       spawnBackground(args, env);
-      messages.push(`cc-tune: Claude Code ${current} is new. Reviewing its changelog in the background; run cc-tune apply when you like.`);
+      messages.push(`cc-tune: Claude Code ${current} is new. Reviewing its changelog in the background; run cc-tune status when you like.`);
     } else {
       const { pending } = await runCheck({ env, to: current });
       if (config.autoApply === 'safe') {
         const done = autoApplySafe(pending, env);
         if (done) messages.push(`cc-tune applied ${done.count} settings change${done.count > 1 ? 's' : ''} from Claude Code ${current}. Undo: cc-tune undo`);
       }
-      const rest = summary(loadPending(env));
-      if (rest) messages.push(`cc-tune: Claude Code ${current}: ${rest}. Run cc-tune apply to see them.`);
+      const left = loadPending(env);
+      const rest = summary(left);
+      if (rest) messages.push(`cc-tune: Claude Code ${current}: ${rest}. ${nextStep(left)}`);
     }
     const st = loadState(env);
     saveState({ ...st, lastRemindedAt: new Date(now).toISOString() }, env);
   } else {
-    const rest = summary(loadPending(env));
+    const left = loadPending(env);
+    const rest = summary(left);
     const last = state.lastRemindedAt ? Date.parse(state.lastRemindedAt) : 0;
     if (rest && now - last > DAY) {
-      messages.push(`cc-tune: still waiting from Claude Code ${state.lastSeenVersion}: ${rest}. Run cc-tune apply.`);
+      messages.push(`cc-tune: still waiting since Claude Code ${state.lastSeenVersion}: ${rest}. ${nextStep(left)}`);
       saveState({ ...loadState(env), lastRemindedAt: new Date(now).toISOString() }, env);
     }
   }

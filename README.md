@@ -83,6 +83,7 @@ git clone https://github.com/forwardprop/claude-code-update-autotune && cd claud
 ```sh
 cc-tune                     # what changed since the last check (first run: the current release only)
 cc-tune --since 2.1.300     # look further back
+cc-tune status              # list what is still waiting (new settings and notes stay here: apply only writes changes)
 cc-tune apply               # preview, then one approval; security items one by one
 cc-tune apply 15157b        # only these suggestion ids
 cc-tune undo                # revert the last apply
@@ -97,7 +98,7 @@ cc-tune install-hook        # adds a SessionStart hook to ~/.claude/settings.jso
 ```
 
 When a session starts after an update, Claude Code shows a one-line message such as
-`cc-tune: Claude Code 2.1.345: 1 change to review, 3 new settings. Run cc-tune apply to see them.`
+`cc-tune: Claude Code 2.1.345: 1 change to review, 3 new settings. Run cc-tune status to see them, cc-tune apply to apply them.`
 The hook changes nothing unless you turn auto-apply on, and reminds you at most once a day.
 
 ```sh
@@ -116,7 +117,7 @@ Even with `autoApply safe`, security-sensitive changes wait for you.
 | `cc-tune apply [id...]` | Preview and apply (`--yes`: non-sensitive only, no prompt) |
 | `cc-tune undo [id]` | Revert a change set (`--force` if the files changed since) |
 | `cc-tune history` | List change sets |
-| `cc-tune status` | Last seen version, what's waiting, options |
+| `cc-tune status` | Last seen version, options, and every suggestion still waiting |
 | `cc-tune install-hook` / `uninstall-hook` | Add or remove the SessionStart hook |
 | `cc-tune config [key value]` | `autoApply`: `off` or `safe`; `ai`: `true` or `false` |
 | `cc-tune hook` | What the hook runs; prints `{"systemMessage": ...}` for Claude Code |

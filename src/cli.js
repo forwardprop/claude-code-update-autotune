@@ -184,8 +184,14 @@ async function confirmAndCommit({ safe, sensitive }, opts, ctx, note) {
 async function cmdApply(opts, ctx) {
   const { out, c, env } = ctx;
   const pending = loadPending(env);
-  if (!pending || !pending.suggestions?.some((s) => s.kind === 'change')) {
+  const waiting = pending?.suggestions?.length || 0;
+  if (!waiting) {
     out.write('No changes waiting. Run cc-tune check first.\n');
+    return 0;
+  }
+  if (!pending.suggestions.some((s) => s.kind === 'change')) {
+    out.write(`Nothing to apply: the ${waiting} waiting suggestion${waiting > 1 ? 's are' : ' is'} for you to read and decide, not for cc-tune to write.\n`);
+    out.write(`Run ${c.cyan('cc-tune status')} to see ${waiting > 1 ? 'them' : 'it'}.\n`);
     return 0;
   }
   const p = plan(pending, { env, projectDir: opts.project, only: opts._ });
@@ -243,6 +249,10 @@ function cmdStatus(opts, ctx) {
     out.write(`Last seen Claude Code: ${info.lastSeenVersion || 'never checked'}\n`);
     out.write(`Suggestions waiting: ${info.waiting}\n`);
     out.write(`autoApply: ${config.autoApply}, ai: ${config.ai}\n`);
+    if (info.waiting) {
+      out.write('\n');
+      printReport(pending, ctx.c, out);
+    }
   }
   return 0;
 }
@@ -307,7 +317,7 @@ function maskingStream(out, root, { hints = false, home = os.homedir() } = {}) {
       if (hints && home && home.length > 1) t = t.split(home).join('~');
       // Not \b: in color output the hint starts right after "\x1b[36m", and
       // "m" next to "c" is no word boundary.
-      if (hints) t = t.replace(/(^|[^\w-]|\x1b\[[\d;]*m)cc-tune (apply|undo|check)\b/g, '$1cc-tune --demo $2');
+      if (hints) t = t.replace(/(^|[^\w-]|\x1b\[[\d;]*m)cc-tune (apply|undo|check|status)\b/g, '$1cc-tune --demo $2');
       return out.write(t);
     },
     get isTTY() {
