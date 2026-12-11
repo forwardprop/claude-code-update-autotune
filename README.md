@@ -1,5 +1,9 @@
 # claude-code-update-autotune
 
+![cc-tune in demo mode: detect an update, apply one change with a backup, install the hook with a typed yes, then undo both](docs/demo.gif)
+
+<sub>Recorded with `cc-tune demo` and `--demo`: a made-up settings file in a throwaway folder, never your real settings. See [Record a demo](#record-a-demo).</sub>
+
 **Auto-detect Claude Code updates and apply the settings changes they call for.**
 
 The command is `cc-tune`. It notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
@@ -132,6 +136,12 @@ cc-tune demo --clean          # remove the demo folder
 ```
 
 In demo mode your real settings and `~/.cc-tune` are never read or written, the demo folder shows as `[demo]`, and your home folder shows as `~`. `CC_TUNE_DEMO_DIR` moves the demo folder.
+
+The GIF at the top is made from [`docs/demo.tape`](docs/demo.tape) with [VHS](https://github.com/charmbracelet/vhs) v2, which needs `cc-tune` and `ffmpeg` on your `PATH`:
+
+```sh
+vhs docs/demo.tape            # rewrites docs/demo.gif
+```
 
 ## Where things live
 
