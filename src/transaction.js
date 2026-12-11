@@ -37,6 +37,9 @@ export function commit(items, { env = process.env, note = '' } = {}) {
     byPath.get(it.path).push(it);
   }
   const id = newId();
+  // The id only has whole seconds, and its random tail does not sort by time,
+  // so order change sets by this counter instead.
+  const seq = Math.max(0, ...listTransactions(env).map((t) => t.seq || 0)) + 1;
   const dir = path.join(backupsDir(env), id);
   fs.mkdirSync(dir, { recursive: true });
 
@@ -53,6 +56,7 @@ export function commit(items, { env = process.env, note = '' } = {}) {
 
   const manifest = {
     id,
+    seq,
     createdAt: new Date().toISOString(),
     note,
     undone: false,
@@ -84,7 +88,19 @@ export function listTransactions(env = process.env) {
   return names
     .map((n) => readJsonOrNull(path.join(dir, n, 'manifest.json')))
     .filter(Boolean)
-    .sort((a, b) => (a.id < b.id ? 1 : -1));
+    .sort(newestFirst);
+}
+
+// Newest first. Change sets saved before seq existed have none and sort as 0,
+// then by time and id as before.
+function newestFirst(a, b) {
+  const key = (t) => [t.seq || 0, t.createdAt || '', t.id];
+  const ka = key(a);
+  const kb = key(b);
+  for (let i = 0; i < ka.length; i++) {
+    if (ka[i] !== kb[i]) return ka[i] < kb[i] ? 1 : -1;
+  }
+  return 0;
 }
 
 // Undo a transaction (the newest one not yet undone, by default).

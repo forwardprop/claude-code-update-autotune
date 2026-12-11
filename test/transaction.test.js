@@ -64,3 +64,14 @@ test('applyChange: nested set, unset and list ops', () => {
   assert.deepEqual(d.sandbox, {});
   assert.throws(() => applyChange({ a: 1 }, { op: 'set', key: 'a.b', value: 1 }), /not an object/);
 });
+
+test('undo picks the newest change set even when several share a second', () => {
+  const sb = sandbox(ORIGINAL);
+  const ids = [];
+  for (let i = 0; i < 10; i++) {
+    ids.push(commit([{ scope: 'user', path: sb.userFile, change: { op: 'set', key: 'n', value: i } }], { env: sb.env }).id);
+  }
+  assert.deepEqual(listTransactions(sb.env).map((t) => t.id), [...ids].reverse());
+  for (let i = 9; i >= 0; i--) assert.equal(undo({ env: sb.env }).tx.id, ids[i]);
+  assert.equal(fs.readFileSync(sb.userFile, 'utf8'), ORIGINAL);
+});
