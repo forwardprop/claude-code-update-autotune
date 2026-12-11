@@ -1,4 +1,6 @@
-# cc-tune (한국어 안내)
+# claude-code-update-autotune (한국어 안내)
+
+Claude Code 업데이트를 자동으로 감지해서 설정 변경을 적용하는 도구입니다. 명령어는 `cc-tune`입니다.
 
 Claude Code가 업데이트되면, 그 버전의 변경 기록(CHANGELOG)을 읽고 내 `settings.json`과 비교해서 바꿀 만한 설정을 보여 주는 CLI입니다. 한 번 승인하면 백업을 남기고 적용하고, `cc-tune undo` 한 번으로 그대로 되돌립니다.
 

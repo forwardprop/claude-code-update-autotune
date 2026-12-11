@@ -1,8 +1,8 @@
-# cc-tune
+# claude-code-update-autotune
 
-**Your Claude Code updated. Which of your settings should change?**
+**Auto-detect Claude Code updates and apply the settings changes they call for.**
 
-`cc-tune` notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
+The command is `cc-tune`. It notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
 
 ```
 $ cc-tune
@@ -68,8 +68,8 @@ Every apply is one change set. Before writing, cc-tune saves the files it will t
 Requires Node.js 18.17 or later. No dependencies.
 
 ```sh
-# from a clone
-git clone https://github.com/forwardprop/cc-tune && cd cc-tune && npm install -g .
+# from a clone; installs the `cc-tune` command
+git clone https://github.com/forwardprop/claude-code-update-autotune && cd claude-code-update-autotune && npm install -g .
 ```
 
 ## Use

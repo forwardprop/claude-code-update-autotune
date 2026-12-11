@@ -1,7 +1,15 @@
 {
-  "name": "cc-tune",
+  "name": "claude-code-update-autotune",
   "version": "0.1.0",
-  "description": "Detect Claude Code updates, propose settings changes cited from the changelog, apply them with one approval and undo them with one command.",
+  "description": "Auto-detects Claude Code updates and applies settings changes cited from the changelog: one approval to apply, one command to undo. CLI: cc-tune",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forwardprop/claude-code-update-autotune.git"
+  },
+  "homepage": "https://github.com/forwardprop/claude-code-update-autotune#readme",
+  "bugs": {
+    "url": "https://github.com/forwardprop/claude-code-update-autotune/issues"
+  },
   "type": "module",
   "bin": {
     "cc-tune": "bin/cc-tune.js"
