@@ -1,0 +1,1296 @@
+{
+ "source": "https://code.claude.com/docs/en/settings-reference.md",
+ "generated": "2026-12-11",
+ "keys": {
+  "advisorModel": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "agent": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "agentPushNotifEnabled": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "allowAllClaudeAiMcps": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowClaudeInChromeWithManagedMcp": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowedAdminConsoleOrgUUIDs": {
+   "topic": "Authentication and providers",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "allowedChannelPlugins": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "allowedHttpHookUrls": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "allowedMcpServers": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "allowedProviders": {
+   "topic": "Authentication and providers",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "allowManagedHooksOnly": {
+   "topic": "Hooks and automation",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowManagedMcpServersOnly": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowManagedPermissionRulesOnly": {
+   "topic": "Permission settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "alwaysThinkingEnabled": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "apiKeyHelper": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "askUserQuestionTimeout": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "appendPlugins": {
+   "topic": "Plugins and skills",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "attribution": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "attribution.commit": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "attribution.pr": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "attribution.sessionUrl": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "attributionProject": {
+   "topic": "Privacy and telemetry",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "attributionProjectPolicy": {
+   "topic": "Privacy and telemetry",
+   "scope": "Managed",
+   "type": "object"
+  },
+  "autoCompactEnabled": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "autoCompactWindow": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "autoConnectIde": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "autoContinueAtUsageLimit": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "autoInstallIdeExtension": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "autoMemoryDirectory": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "autoMemoryEnabled": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "autoMode": {
+   "topic": "Permission settings",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "autoMode.classifyAllShell": {
+   "topic": "Permission settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "autoScrollEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "autoUpdatesChannel": {
+   "topic": "Updates and versioning",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "availableModels": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "availableModelsMatch": {
+   "topic": "Model and responses",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "awaySummaryEnabled": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "awsAuthRefresh": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "awsCredentialExport": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "axScreenReader": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "bashEditDiffEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "bashOutputMaxChars": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "blockedMarketplaces": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "browserExternalPageTools": {
+   "topic": "Tools",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "channelsEnabled": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "claudeInChromeDefaultEnabled": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "claudeMd": {
+   "topic": "Memory and context",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "claudeMdExcludes": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "cleanupPeriodDays": {
+   "topic": "Privacy and telemetry",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "companyAnnouncements": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "copyFullResponse": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "copyOnSelect": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "crossSessionInbound": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "customHeadersHelper": {
+   "topic": "Authentication and providers",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "defaultShell": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "defaultToAgentsView": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "deniedMcpServers": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "deniedModels": {
+   "topic": "Model and responses",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "desktopMcpServersListScope": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "desktopSessionCleanupPeriodDays": {
+   "topic": "Privacy and telemetry",
+   "scope": "User or managed",
+   "type": "number"
+  },
+  "dialogExpiry": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "diffTool": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "string"
+  },
+  "disableAgentView": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableAllHooks": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableArtifact": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableAutoMode": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": null
+  },
+  "disableBrowserExternalNavigation": {
+   "topic": "Tools",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableBundledSkills": {
+   "topic": "Plugins and skills",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableClaudeAiConnectors": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableCommandPluginSources": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableDeepLinkRegistration": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": null
+  },
+  "disableDesktopLocalSessions": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableDirectMcpSkills": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disabledMcpjsonServers": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "disableMobileSimulatorTools": {
+   "topic": "Tools",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableRemoteControl": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableRemotePreviewScripts": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableSideloadFlags": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableSkillShellExecution": {
+   "topic": "Plugins and skills",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "disableWindowsBashCommandSplit": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "disableWorkflows": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "editorMode": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "effortLevel": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "emojiCompletionEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "enableAllProjectMcpServers": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "enableArtifact": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "enabledMcpjsonServers": {
+   "topic": "MCP",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "enabledPlugins": {
+   "topic": "Plugins and skills",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "enableWorkflows": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "enforceAnthropicSignIn": {
+   "topic": "Authentication and providers",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "enforceAvailableModels": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "env": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "externalEditorContext": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "extraKnownMarketplaces": {
+   "topic": "Plugins and skills",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "fallbackModel": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "fastMode": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "fastModePerSessionOptIn": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "feedbackDrafts": {
+   "topic": "Privacy and telemetry",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "feedbackSurveyRate": {
+   "topic": "Privacy and telemetry",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "fileCheckpointingEnabled": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "fileSuggestion": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "footerLinksRegexes": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "forceLoginGatewayUrl": {
+   "topic": "Authentication and providers",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "forceLoginMethod": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "forceLoginOrgUUID": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "forceRemoteSettingsRefresh": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "gatewayInternalNetworks": {
+   "topic": "Authentication and providers",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "gcpAuthRefresh": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "hooks": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "httpHookAllowedEnvVars": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "idleCompaction": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "includeCoAuthoredBy": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "includeGitInstructions": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "inputNeededNotifEnabled": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "isolatePeerMachines": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "keybindingFlavor": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "language": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "leftArrowOpensAgents": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "managedMcpServers": {
+   "topic": "MCP",
+   "scope": "Managed",
+   "type": "object"
+  },
+  "managedSourcesBehavior": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "maxEffortLevel": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "maxProseWidth": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "minimumVersion": {
+   "topic": "Updates and versioning",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "model": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "modelOverrides": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "modelPicker": {
+   "topic": "Model and responses",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "modelPricing": {
+   "topic": "Model and responses",
+   "scope": "Managed",
+   "type": "object"
+  },
+  "modelSettings": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "otelHeadersHelper": {
+   "topic": "Authentication and providers",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "outputStyle": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "parentSettingsBehavior": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "permissionExplainerEnabled": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "permissions": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "permissions.additionalDirectories": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "permissions.allow": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "permissions.ask": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "permissions.blockReadsOutsideWorkingDirectories": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "permissions.blockWritesOutsideWorkingDirectories": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "permissions.defaultMode": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "permissions.deny": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "permissions.denyInsteadOfPrompting": {
+   "topic": "Permission settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "permissions.disableBypassPermissionsMode": {
+   "topic": "Permission settings",
+   "scope": "Any file",
+   "type": null
+  },
+  "plansDirectory": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "pluginConfigs": {
+   "topic": "Plugins and skills",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "pluginSuggestionMarketplaces": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "pluginTrustMessage": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "policyHelper": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "object"
+  },
+  "policyHelper.path": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "policyHelper.refreshIntervalMs": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "number"
+  },
+  "policyHelper.timeoutMs": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "number"
+  },
+  "preferredNotifChannel": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "prefersReducedMotion": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "prependPlugins": {
+   "topic": "Plugins and skills",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "processWrapper": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "promptCacheTtl": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "promptSuggestionEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "prStatusFooterEnabled": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "boolean"
+  },
+  "prUrlTemplate": {
+   "topic": "Git and attribution",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "remote.defaultEnvironmentId": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "remoteControlAtStartup": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "requiredMaximumVersion": {
+   "topic": "Updates and versioning",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "requiredMinimumVersion": {
+   "topic": "Updates and versioning",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "respectGitignore": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "respondToBashCommands": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sandbox.allowAppleEvents": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.allowNestedUserNamespaces": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.allowUnsandboxedCommands": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.autoAllowBashIfSandboxed": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.bwrapPath": {
+   "topic": "Sandbox settings",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "sandbox.credentials": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sandbox.credentials.allowPlaintextInject": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.credentials.awsPairs": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "sandbox.credentials.envVars": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.credentials.files": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.credentials.preset": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "string"
+  },
+  "sandbox.credentials.sigv4": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "sandbox.enabled": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.enableWeakerNestedSandbox": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.enableWeakerNetworkIsolation": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.excludedCommands": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.failIfUnavailable": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.filesystem": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sandbox.filesystem.allowManagedReadPathsOnly": {
+   "topic": "Sandbox settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "sandbox.filesystem.allowRead": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.filesystem.allowWrite": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.filesystem.denyRead": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.filesystem.denyWrite": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.filesystem.disabled": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.ignoreViolations": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sandbox.network": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sandbox.network.allowAllUnixSockets": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.network.allowedDomains": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.network.allowLocalBinding": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "sandbox.network.allowMachLookup": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.network.allowManagedDomainsOnly": {
+   "topic": "Sandbox settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "sandbox.network.allowUnixSockets": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.network.deniedDomains": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.network.httpProxyPort": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "sandbox.network.socksProxyPort": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "sandbox.network.strictAllowlist": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.network.tlsTerminate": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "sandbox.ripgrep": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "sandbox.socatPath": {
+   "topic": "Sandbox settings",
+   "scope": "Managed",
+   "type": "string"
+  },
+  "showClearContextOnPlanAccept": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "showThinkingSummaries": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "showTurnDuration": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "skillListingBudgetFraction": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "skillListingMaxDescChars": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "number"
+  },
+  "skillOverrides": {
+   "topic": "Plugins and skills",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "skipAutoPermissionPrompt": {
+   "topic": "Permission settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "skipDangerousModePermissionPrompt": {
+   "topic": "Permission settings",
+   "scope": "User, local, or managed",
+   "type": "boolean"
+  },
+  "skipWebFetchPreflight": {
+   "topic": "Privacy and telemetry",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "spellcheck": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "spinnerTipsEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "spinnerTipsOverride": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "spinnerVerbs": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "sshConfigs": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "sshHostAllowlist": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "sshHostCommands": {
+   "topic": "Remote, desktop, and notifications",
+   "scope": "User or managed",
+   "type": "array"
+  },
+  "statusLine": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "strictKnownMarketplaces": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": "array"
+  },
+  "strictPluginOnlyCustomization": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": null
+  },
+  "strictPluginOnlyCustomization.agents": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": null
+  },
+  "strictPluginOnlyCustomization.hooks": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": null
+  },
+  "strictPluginOnlyCustomization.mcp": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": null
+  },
+  "strictPluginOnlyCustomization.skills": {
+   "topic": "Plugins and skills",
+   "scope": "Managed",
+   "type": null
+  },
+  "subagentPromptCacheTtl": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "switchModelsOnFlag": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "syncClaudeAiPlugins": {
+   "topic": "Plugins and skills",
+   "scope": "User, local, or managed",
+   "type": "boolean"
+  },
+  "syncClaudeAiSkills": {
+   "topic": "Plugins and skills",
+   "scope": "User, local, or managed",
+   "type": "boolean"
+  },
+  "syntaxHighlightingDisabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "taskOutputMaxChars": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": null
+  },
+  "teammateDefaultModel": {
+   "topic": "Global config settings",
+   "scope": "Global config",
+   "type": "string"
+  },
+  "teammateMode": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "terminalProgressBarEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "terminalTitleFromRename": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "theme": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "timeFormat": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "timeZone": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "tui": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "ultracode": {
+   "topic": "Model and responses",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "useAutoModeDuringPlan": {
+   "topic": "Permission settings",
+   "scope": "User, local, or managed",
+   "type": "boolean"
+  },
+  "verbose": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "viewMode": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "vimInsertModeRemaps": {
+   "topic": "Interface and terminal",
+   "scope": "User or managed",
+   "type": "object"
+  },
+  "voice": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "voiceEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "wheelScrollAccelerationEnabled": {
+   "topic": "Interface and terminal",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "workflowKeywordTriggerEnabled": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "boolean"
+  },
+  "workflowSizeGuideline": {
+   "topic": "Hooks and automation",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "worktree": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "object"
+  },
+  "worktree.baseRef": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "worktree.bgIsolation": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "string"
+  },
+  "worktree.location": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "User",
+   "type": "string"
+  },
+  "worktree.sparsePaths": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "worktree.symlinkDirectories": {
+   "topic": "Agents, sessions, and worktrees",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "wslInheritsWindowsSettings": {
+   "topic": "Enterprise and managed settings",
+   "scope": "Managed",
+   "type": "boolean"
+  }
+ }
+}

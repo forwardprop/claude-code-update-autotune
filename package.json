@@ -1,0 +1,32 @@
+{
+  "name": "cc-tune",
+  "version": "0.1.0",
+  "description": "Detect Claude Code updates, propose settings changes cited from the changelog, apply them with one approval and undo them with one command.",
+  "type": "module",
+  "bin": {
+    "cc-tune": "bin/cc-tune.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "update-index": "node scripts/update-index.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "settings",
+    "changelog",
+    "cli",
+    "hooks"
+  ],
+  "license": "MIT"
+}

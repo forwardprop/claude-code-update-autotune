@@ -1,0 +1,155 @@
+# cc-tune
+
+**Your Claude Code updated. Which of your settings should change?**
+
+`cc-tune` notices when Claude Code has a new version, reads that release's changelog, compares it with your `settings.json` files, and shows what is worth changing. You approve once, it writes the changes with a backup, and `cc-tune undo` puts everything back.
+
+```
+$ cc-tune
+Claude Code 2.1.250 → 2.1.345 (78 releases read)
+
+Changes you can apply
+[15157b] - subagentStatusLine: {"type":"command","command":"x"}  (user settings)
+    The changelog says this setting was removed, and your file still has it.
+    changelog 2.1.323: "Removed the `subagentStatusLine` setting: subagent rows always use the default look, ..."
+
+New settings to look at (cc-tune does not pick a value for you)
+[02e5e3] maxProseWidth  (user)
+    New setting in this release. You have not set it.
+    changelog 2.1.282: "Added a `maxProseWidth` setting that caps the width of Claude's prose in wide terminals ..."
+    https://code.claude.com/docs/en/settings-reference#maxprosewidth
+
+Release notes about settings you use
+[697642] cleanupPeriodDays  (user)
+    changelog 2.1.323: "Improved the `cleanupPeriodDays` cleanup to count folders it can't read as errors"
+
+Run cc-tune apply to preview and apply.
+
+$ cc-tune apply
+These changes will be written:
+  - subagentStatusLine: {"type":"command","command":"x"}  ~/.claude/settings.json
+Apply 1 change? A backup is saved first. [y/N] y
+Applied 1 change. Backup: 20261211-055834-wxwp
+Undo with: cc-tune undo
+```
+
+## Why
+
+Claude Code ships often, and many releases add, rename or remove settings. Reading every changelog to find the three lines that matter to *your* setup is tedious, and editing `settings.json` by hand is easy to get wrong. `cc-tune` does the reading and the editing, and makes every edit reversible.
+
+## It can't make things up
+
+Every suggestion is tied to a line in the official changelog, and is shown with that line.
+
+- A key is only suggested if it appears in backticks in a changelog entry **and** exists in the official [settings reference](https://code.claude.com/docs/en/settings-reference). Keys that only managed (organization) settings or `~/.claude.json` accept are never written.
+- Without `--ai`, cc-tune never picks a value. The only changes it proposes by itself are deleting keys the changelog says were removed. New settings are listed with a link to their docs, for you to decide.
+- With `--ai`, cc-tune asks **your own** Claude Code (`claude -p`, no tools, no hooks, no MCP) for value suggestions. Each one must quote a changelog line word for word, name the key in that line, use a key from the reference, fit that key's type and allowed files, and differ from what you already have. Anything that fails is dropped, and cc-tune tells you how many.
+
+## Security changes are never automatic
+
+Changes to permissions, the sandbox, hooks, MCP, authentication, `env`, helper commands and similar keys are **security-sensitive**:
+
+- They are listed separately and asked about one at a time. You have to type `yes`; `y` is not enough.
+- `--yes` and the hook's auto-apply never apply them. There is no flag that does.
+- If a change loosens security (allows more commands, turns the sandbox off, removes a deny rule, adds a hook or helper command, ...), it says so in red before you answer.
+- Installing cc-tune's own hook is a hooks change, so it goes through the same typed `yes`.
+
+## Undo
+
+Every apply is one change set. Before writing, cc-tune saves the files it will touch in `~/.cc-tune/backups/<id>/`.
+
+- `cc-tune undo` restores the files exactly as they were, byte for byte (a file that didn't exist before is removed).
+- If you edited a file after cc-tune wrote it, `undo` refuses rather than throw your edit away. `--force` undoes anyway.
+- `cc-tune history` lists change sets; `cc-tune undo <id>` undoes a specific one.
+- Writes go through a temp file and a rename, and a settings file that isn't valid JSON is never touched.
+
+## Install
+
+Requires Node.js 18.17 or later. No dependencies.
+
+```sh
+# from a clone
+git clone https://github.com/forwardprop/cc-tune && cd cc-tune && npm install -g .
+```
+
+## Use
+
+```sh
+cc-tune                     # what changed since the last check (first run: the current release only)
+cc-tune --since 2.1.300     # look further back
+cc-tune apply               # preview, then one approval; security items one by one
+cc-tune apply 15157b        # only these suggestion ids
+cc-tune undo                # revert the last apply
+cc-tune --ai                # also ask your Claude Code for values (each one verified)
+cc-tune --scope project     # suggest for .claude/settings.json instead of ~/.claude/settings.json
+```
+
+### Run it at every session start
+
+```sh
+cc-tune install-hook        # adds a SessionStart hook to ~/.claude/settings.json (asks for a typed yes)
+```
+
+When a session starts after an update, Claude Code shows a one-line message such as
+`cc-tune: Claude Code 2.1.345: 1 change to review, 3 new settings. Run cc-tune apply to see them.`
+The hook changes nothing unless you turn auto-apply on, and reminds you at most once a day.
+
+```sh
+cc-tune config autoApply safe   # the hook applies non-sensitive changes itself, with a backup, and tells you how to undo
+cc-tune config ai true          # the hook runs the --ai check in the background (claude -p is too slow for startup)
+cc-tune uninstall-hook
+```
+
+Even with `autoApply safe`, security-sensitive changes wait for you.
+
+### All commands
+
+| Command | What it does |
+| :- | :- |
+| `cc-tune [check]` | Detect the version, read the changelog since the last check, list suggestions |
+| `cc-tune apply [id...]` | Preview and apply (`--yes`: non-sensitive only, no prompt) |
+| `cc-tune undo [id]` | Revert a change set (`--force` if the files changed since) |
+| `cc-tune history` | List change sets |
+| `cc-tune status` | Last seen version, what's waiting, options |
+| `cc-tune install-hook` / `uninstall-hook` | Add or remove the SessionStart hook |
+| `cc-tune config [key value]` | `autoApply`: `off` or `safe`; `ai`: `true` or `false` |
+| `cc-tune hook` | What the hook runs; prints `{"systemMessage": ...}` for Claude Code |
+
+Options: `--since <ver>`, `--to <ver>` (treat this as the installed version), `--scope user|project|local`, `--project <dir>`, `--changelog <file>`, `--reference <file>`, `--json`, `--no-color`.
+
+## Where things live
+
+| Path | What |
+| :- | :- |
+| `~/.cc-tune/state.json` | Last seen Claude Code version |
+| `~/.cc-tune/pending.json` | Suggestions waiting for you |
+| `~/.cc-tune/backups/` | One folder per change set, with the original files |
+| `~/.cc-tune/cache/` | Changelog and settings reference, refreshed daily |
+
+`CC_TUNE_HOME` moves `~/.cc-tune`; `CLAUDE_CONFIG_DIR` is respected for `~/.claude`. If the settings reference can't be downloaded, a snapshot shipped in `data/settings-index.json` is used (`npm run update-index` refreshes it).
+
+## Privacy
+
+cc-tune downloads the public changelog and settings reference. Nothing else leaves your machine, except with `--ai`: then your settings go to your own Claude Code, with values under `env`, helper commands and anything named like a token, secret, password or key replaced by `<redacted>`.
+
+## How it compares
+
+There are good tools nearby, and cc-tune tries to do one narrow thing well:
+
+- **Release-note summary hooks** tell you what is new at startup. cc-tune also compares with your settings and applies changes.
+- **Setup-optimizer skills** ask Claude to review your configuration against the changelog. cc-tune is a plain CLI whose suggestions are mechanically checked against the changelog and the settings reference, with one-command undo and a hook trigger.
+- **Security scanners** audit what you already have. cc-tune focuses on what an update changes, and treats security changes as opt-in, one at a time.
+
+If you know a tool that should be listed here, please open an issue.
+
+## Development
+
+```sh
+npm test            # node:test, no dependencies; uses sample settings files, never your own
+```
+
+Tests run against fixtures in `test/fixtures/` and a fake `claude` command, so they never read or write your real `~/.claude`.
+
+## License
+
+MIT
