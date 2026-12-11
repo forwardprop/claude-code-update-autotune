@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCheck, plan, commitItems, markApplied } from './core.js';
 import { runHook, autoApplyAfterCheck, installHookSuggestion, uninstallHookSuggestions } from './hook.js';
@@ -310,11 +311,18 @@ async function cmdHook(ctx) {
 
 // In demo mode, show the demo folder as [demo] so its location never appears
 // on screen, and point the hints at the demo commands.
-function maskingStream(out, root, { hints = false, home = os.homedir() } = {}) {
+// Paths also appear JSON-escaped (on Windows "C:\\Users\\..."), so mask both forms.
+export function maskingStream(out, root, { hints = false, home = os.homedir() } = {}) {
+  const forms = (p) => {
+    const escaped = JSON.stringify(p).slice(1, -1);
+    return escaped === p ? [p] : [escaped, p];
+  };
+  const swaps = [...forms(root).map((f) => [f, '[demo]'])];
+  if (home && home.length > 1) swaps.push(...forms(home).map((f) => [f, '~']));
   return {
     write(s) {
-      let t = String(s).split(root).join('[demo]');
-      if (hints && home && home.length > 1) t = t.split(home).join('~');
+      let t = String(s);
+      for (const [from, to] of swaps) t = t.split(from).join(to);
       // Not \b: in color output the hint starts right after "\x1b[36m", and
       // "m" next to "c" is no word boundary.
       if (hints) t = t.replace(/(^|[^\w-]|\x1b\[[\d;]*m)cc-tune (apply|undo|check|status)\b/g, '$1cc-tune --demo $2');
@@ -336,7 +344,7 @@ async function cmdDemo(opts, ctx) {
   const d = await setupDemo({ env, changelog: opts.changelog, reference: opts.reference, fetchImpl: ctx.fetchImpl });
   const shown = maskingStream(out, d.root);
   shown.write(`${c.bold('Demo ready.')} Nothing here reads or changes your real settings.\n`);
-  shown.write(c.dim(`  Demo settings: [demo]/claude/settings.json\n`));
+  shown.write(c.dim(`  Demo settings: ${path.join('[demo]', 'claude', 'settings.json')}\n`));
   shown.write(c.dim(`  Pretends you last saw Claude Code ${d.from} and now have ${d.to}${d.removedKey ? ` (${d.removedIn} removed \`${d.removedKey}\`)` : ''}.\n\n`));
   shown.write('Record these:\n');
   shown.write(`  ${c.cyan('cc-tune --demo')}               ${c.dim('finds the update and lists suggestions')}\n`);

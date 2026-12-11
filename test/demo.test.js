@@ -87,3 +87,17 @@ test('demo hints point at --demo commands with colors on too', async () => {
   assert.match(plain, /Undo with: cc-tune --demo undo/);
   assert.doesNotMatch(plain, /cc-tune (apply|undo)\b/);
 });
+
+test('demo masking hides Windows-style paths, also JSON-escaped', async () => {
+  const { maskingStream } = await import('../src/cli.js');
+  let got = '';
+  const out = { write: (s) => (got += s) };
+  const root = 'C:\\Users\\someone\\AppData\\Local\\Temp\\cc-tune-demo';
+  const home = 'C:\\Users\\someone';
+  const m = maskingStream(out, root, { hints: true, home });
+  m.write(`${root}\\claude\\settings.json\n`);
+  m.write(`${JSON.stringify({ command: `"${home}\\tool\\bin\\cc-tune.js" hook` })}\n`);
+  assert.ok(!got.includes('someone'), got);
+  assert.match(got, /\[demo\]\\claude\\settings\.json/);
+  assert.match(got, /~\\\\tool/);
+});
