@@ -74,3 +74,16 @@ test('demo --clean removes only a folder cc-tune made', async () => {
   await assert.rejects(run(sb, ['demo', ...SRC], { extraEnv }), /not made by cc-tune demo/);
   assert.ok(fs.existsSync(path.join(demoDir, 'keep.txt')));
 });
+
+test('demo hints point at --demo commands with colors on too', async () => {
+  const { sb, extraEnv } = demoSandbox();
+  await run(sb, ['demo', ...SRC], { extraEnv });
+  // The sandbox sets NO_COLOR; turn colors back on like a real terminal.
+  const env = { ...extraEnv, NO_COLOR: '', FORCE_COLOR: '1' };
+  const check = await run(sb, ['--demo'], { extraEnv: env });
+  const apply = await run(sb, ['--demo', 'apply'], { extraEnv: env, answers: ['y'] });
+  const plain = (check.stdout + apply.stdout).replace(/\x1b\[[0-9;]*m/g, '');
+  assert.match(plain, /Run cc-tune --demo apply/);
+  assert.match(plain, /Undo with: cc-tune --demo undo/);
+  assert.doesNotMatch(plain, /cc-tune (apply|undo)\b/);
+});

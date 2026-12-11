@@ -305,7 +305,9 @@ function maskingStream(out, root, { hints = false, home = os.homedir() } = {}) {
     write(s) {
       let t = String(s).split(root).join('[demo]');
       if (hints && home && home.length > 1) t = t.split(home).join('~');
-      if (hints) t = t.replace(/\bcc-tune (apply|undo|check)\b/g, 'cc-tune --demo $1');
+      // Not \b: in color output the hint starts right after "\x1b[36m", and
+      // "m" next to "c" is no word boundary.
+      if (hints) t = t.replace(/(^|[^\w-]|\x1b\[[\d;]*m)cc-tune (apply|undo|check)\b/g, '$1cc-tune --demo $2');
       return out.write(t);
     },
     get isTTY() {
