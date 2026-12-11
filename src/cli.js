@@ -9,6 +9,7 @@ import { loadPending, loadState, loadConfig, saveConfig, CONFIG_KEYS } from './s
 import { readAllSettings } from './settings.js';
 import { settingsPaths, SCOPES } from './paths.js';
 import { demoRoot, demoEnv, demoProject, loadDemo, setupDemo, cleanDemo } from './demo.js';
+import { auditSettings } from './audit.js';
 import { makeColors, colorEnabled, renderSuggestion, renderChange, makePrompter, truncate, sourceText } from './ui.js';
 
 const HELP = `cc-tune: settings suggestions for each Claude Code update
@@ -19,6 +20,7 @@ Usage:
   cc-tune undo [id]        Put your settings back as they were before the last apply
   cc-tune history          List applied change sets
   cc-tune status           Show the last seen version and what is waiting
+  cc-tune audit            Check your current settings for loosened security (read-only)
   cc-tune install-hook     Run cc-tune at every Claude Code session start (--command to override)
   cc-tune uninstall-hook   Remove that hook
   cc-tune config [k v]     Show or set options (autoApply: off|safe, ai: true|false)
@@ -93,6 +95,7 @@ function printReport(pending, c, out) {
   out.write(`${c.bold(`Claude Code ${range}`)} ${c.dim(`(${pending.releases.length} release${pending.releases.length === 1 ? '' : 's'} read)`)}\n\n`);
   if (s.length === 0) {
     out.write('Nothing in these release notes touches your settings.\n');
+    out.write(`To check the settings you have now for loosened security, run ${c.cyan('cc-tune audit')}.\n`);
   }
   const section = (title, list) => {
     if (!list.length) return;
@@ -258,6 +261,32 @@ function cmdStatus(opts, ctx) {
   return 0;
 }
 
+function cmdAudit(opts, ctx) {
+  const { out, c, env } = ctx;
+  const { files } = readAllSettings({ env, projectDir: opts.project || process.cwd() });
+  const findings = auditSettings(files);
+  if (opts.json) {
+    out.write(`${JSON.stringify({ findings }, null, 2)}\n`);
+    return 0;
+  }
+  const read = Object.values(files).filter((f) => f.exists).length;
+  out.write(`${c.bold('Security check of your Claude Code settings')} ${c.dim(`(${read} file${read === 1 ? '' : 's'} read, nothing changed)`)}\n\n`);
+  if (!findings.length) {
+    out.write(c.green('Nothing loosened found in your user, project or local settings.\n'));
+    return 0;
+  }
+  const tag = { high: c.red('HIGH  '), medium: c.yellow('MEDIUM'), low: c.dim('LOW   ') };
+  for (const f of findings) {
+    out.write(`${tag[f.severity]} ${c.bold(f.key)}: ${f.shown}  ${c.dim(`(${f.scope} settings)`)}\n`);
+    out.write(`       ${f.why}\n`);
+    out.write(c.dim(`       ${f.path}\n`));
+  }
+  const count = (sev) => findings.filter((f) => f.severity === sev).length;
+  out.write(`\n${findings.length} finding${findings.length === 1 ? '' : 's'}: ${count('high')} high, ${count('medium')} medium, ${count('low')} low.\n`);
+  out.write(c.dim("These are cc-tune's own rules, not an official list. cc-tune changes nothing here; edit the file yourself if you agree.\n"));
+  return 0;
+}
+
 function cmdConfig(opts, ctx) {
   const { out, env } = ctx;
   const config = loadConfig(env);
@@ -402,6 +431,8 @@ export async function main(argv, io = {}) {
       return cmdStatus(opts, ctx);
     case 'config':
       return cmdConfig(opts, ctx);
+    case 'audit':
+      return cmdAudit(opts, ctx);
     case 'install-hook':
       return cmdInstallHook(opts, ctx, true);
     case 'uninstall-hook':

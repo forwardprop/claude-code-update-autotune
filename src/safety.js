@@ -40,7 +40,7 @@ export function isSensitiveKey(key, info) {
 }
 
 // Values that switch a protection off or widen what runs without asking.
-const LOOSEN_RULES = [
+export const LOOSEN_RULES = [
   { key: 'permissions.defaultMode', when: (v) => ['bypassPermissions', 'acceptEdits', 'auto'].includes(v) },
   { key: 'permissions.disableBypassPermissionsMode', when: (v) => v !== 'disable' },
   { key: 'sandbox.enabled', when: (v) => v === false },
