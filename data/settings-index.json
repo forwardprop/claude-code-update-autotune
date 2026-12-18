@@ -1,6 +1,6 @@
 {
  "source": "https://code.claude.com/docs/en/settings-reference.md",
- "generated": "2026-12-11",
+ "generated": "2026-12-18",
  "keys": {
   "advisorModel": {
    "topic": "Model and responses",
@@ -64,6 +64,16 @@
   },
   "allowManagedPermissionRulesOnly": {
    "topic": "Permission settings",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowMobileSimulatorToolsOutsideSandbox": {
+   "topic": "Tools",
+   "scope": "Managed",
+   "type": "boolean"
+  },
+  "allowNestedModelAccessUnderForceLogin": {
+   "topic": "Authentication and providers",
    "scope": "Managed",
    "type": "boolean"
   },
@@ -490,7 +500,7 @@
   "feedbackDrafts": {
    "topic": "Privacy and telemetry",
    "scope": "User or managed",
-   "type": "string"
+   "type": null
   },
   "feedbackSurveyRate": {
    "topic": "Privacy and telemetry",
@@ -566,6 +576,11 @@
    "topic": "Git and attribution",
    "scope": "Any file",
    "type": "boolean"
+  },
+  "inferenceIdpOidc": {
+   "topic": "Authentication and providers",
+   "scope": "Managed",
+   "type": "object"
   },
   "inputNeededNotifEnabled": {
    "topic": "Remote, desktop, and notifications",
@@ -752,6 +767,11 @@
    "scope": "Managed",
    "type": "number"
   },
+  "precomputeCompactionEnabled": {
+   "topic": "Memory and context",
+   "scope": "Any file",
+   "type": "boolean"
+  },
   "preferredNotifChannel": {
    "topic": "Remote, desktop, and notifications",
    "scope": "Any file",
@@ -833,6 +853,11 @@
    "type": "boolean"
   },
   "sandbox.allowNestedUserNamespaces": {
+   "topic": "Sandbox settings",
+   "scope": "User or managed",
+   "type": "boolean"
+  },
+  "sandbox.allowNewRepositories": {
    "topic": "Sandbox settings",
    "scope": "User or managed",
    "type": "boolean"
@@ -1025,6 +1050,11 @@
   "showClearContextOnPlanAccept": {
    "topic": "Interface and terminal",
    "scope": "Any file",
+   "type": "boolean"
+  },
+  "showNotificationPreviews": {
+   "topic": "Global config settings",
+   "scope": "Global config",
    "type": "boolean"
   },
   "showThinkingSummaries": {
