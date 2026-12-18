@@ -1,6 +1,6 @@
 # claude-code-update-autotune
 
-[![test](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml/badge.svg)](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node >= 18.17](https://img.shields.io/badge/node-%3E%3D18.17-brightgreen) ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+[![test](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml/badge.svg)](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node >= 18.17](https://img.shields.io/badge/node-%3E%3D18.17-brightgreen) ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen) [![Claude Code update watch](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/claude-code-watch.yml/badge.svg)](https://github.com/forwardprop/claude-code-update-autotune/actions/workflows/claude-code-watch.yml)
 
 **Auto-detect Claude Code updates and apply the settings changes they call for, with one-command undo.**
 
@@ -221,6 +221,17 @@ npm test            # node:test, no dependencies; uses sample settings files, ne
 ```
 
 Tests run against fixtures in `test/fixtures/` and a fake `claude` command, so they never read or write your real `~/.claude`.
+
+### Checked against every Claude Code release
+
+A scheduled workflow ([claude-code-watch.yml](.github/workflows/claude-code-watch.yml)) looks for a new Claude Code version on npm every 30 minutes. When one appears, it installs that version and runs `npm test` plus `scripts/compat-check.js`, which checks that cc-tune still reads `claude --version`, still parses the live changelog and settings reference, and that `check`, `status`, `audit` and the demo commands work end to end in a throwaway folder. If anything breaks, it opens one issue titled `Claude Code <version> breaks cc-tune`. Versions already checked are remembered in the Actions cache, so the workflow makes no commits.
+
+```sh
+npm install -g @anthropic-ai/claude-code@<version>
+node scripts/compat-check.js <version>   # the same check, by hand
+```
+
+GitHub may start scheduled runs late when it is busy, and turns them off after 60 days without activity in the repository; they can be turned back on from the Actions tab.
 
 ## License
 

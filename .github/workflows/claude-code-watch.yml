@@ -1,0 +1,144 @@
+name: Claude Code update watch
+
+# Every 30 minutes: is there a new Claude Code on npm? If not, stop right away.
+# If there is, install it and run cc-tune's tests plus scripts/compat-check.js
+# against it. When something breaks, open one issue for that version.
+# Which versions were already checked is kept in the Actions cache, so this
+# never commits to the repository.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Claude Code version to check (empty = latest on npm)'
+        required: false
+        default: ''
+      force:
+        description: 'Check even if this version was checked before'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: claude-code-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Find the Claude Code version to check
+        id: latest
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          v="$INPUT_VERSION"
+          if [ -z "$v" ]; then v="$(npm view @anthropic-ai/claude-code version)"; fi
+          if ! printf '%s' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::not a version: $v"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Claude Code $v"
+
+      - name: Was it checked already?
+        id: seen
+        if: ${{ !inputs.force }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .cc-watch
+          key: claude-code-watch-${{ steps.latest.outputs.version }}
+          lookup-only: true
+
+      - name: Nothing new
+        if: steps.seen.outputs.cache-hit == 'true'
+        run: echo "Claude Code ${{ steps.latest.outputs.version }} was checked before. Nothing to do."
+
+      - uses: actions/checkout@v4
+        if: steps.seen.outputs.cache-hit != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.seen.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+
+      - name: Install Claude Code ${{ steps.latest.outputs.version }}
+        if: steps.seen.outputs.cache-hit != 'true'
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${{ steps.latest.outputs.version }}"
+          claude --version
+
+      - name: Run cc-tune's tests and the compatibility check
+        id: run
+        if: steps.seen.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: |
+          set +e
+          npm test > unit.log 2>&1
+          unit=$?
+          tail -n 40 unit.log
+          node scripts/compat-check.js "$VERSION" --report report.md
+          compat=$?
+          echo "unit=$unit" >> "$GITHUB_OUTPUT"
+          echo "compat=$compat" >> "$GITHUB_OUTPUT"
+          if [ "$unit" -ne 0 ] || [ "$compat" -eq 1 ]; then
+            echo "result=broken" >> "$GITHUB_OUTPUT"
+          elif [ "$compat" -eq 2 ]; then
+            echo "result=wait" >> "$GITHUB_OUTPUT"
+          elif [ "$compat" -eq 0 ]; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=broken" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+
+      - name: Remember this version
+        if: steps.run.outputs.result == 'ok' || steps.run.outputs.result == 'broken'
+        run: mkdir -p .cc-watch && echo "${{ steps.latest.outputs.version }} ${{ steps.run.outputs.result }}" > .cc-watch/seen
+
+      - name: Save to cache
+        if: steps.run.outputs.result == 'ok' || steps.run.outputs.result == 'broken'
+        uses: actions/cache/save@v4
+        with:
+          path: .cc-watch
+          key: claude-code-watch-${{ steps.latest.outputs.version }}
+
+      - name: Open an issue
+        if: steps.run.outputs.result == 'broken'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.latest.outputs.version }}
+          UNIT: ${{ steps.run.outputs.unit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Claude Code $VERSION breaks cc-tune"
+          found="$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json title --jq "map(select(.title == \"$title\")) | length")"
+          if [ "${found:-0}" -gt 0 ]; then
+            echo "An issue for $VERSION already exists."
+            exit 0
+          fi
+          {
+            echo "The scheduled update watch found a problem with Claude Code $VERSION."
+            echo
+            if [ "$UNIT" -ne 0 ]; then
+              echo "**npm test failed.** Last lines:"
+              echo
+              echo '```'
+              tail -n 40 unit.log
+              echo '```'
+              echo
+            fi
+            if [ -f report.md ]; then cat report.md; echo; fi
+            echo "Run: $RUN_URL"
+          } > issue.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file issue.md
+
+      - name: Fail the run when something broke
+        if: steps.run.outputs.result == 'broken'
+        run: exit 1
