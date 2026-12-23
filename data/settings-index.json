@@ -1,6 +1,6 @@
 {
  "source": "https://code.claude.com/docs/en/settings-reference.md",
- "generated": "2026-12-18",
+ "generated": "2026-12-23",
  "keys": {
   "advisorModel": {
    "topic": "Model and responses",
@@ -953,6 +953,11 @@
    "type": "array"
   },
   "sandbox.filesystem.allowWrite": {
+   "topic": "Sandbox settings",
+   "scope": "Any file",
+   "type": "array"
+  },
+  "sandbox.filesystem.ask": {
    "topic": "Sandbox settings",
    "scope": "Any file",
    "type": "array"
