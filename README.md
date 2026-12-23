@@ -62,6 +62,7 @@ Every suggestion is tied to a line in the official changelog, and is shown with 
 
 - A key is only suggested if it appears in backticks in a changelog entry **and** exists in the official [settings reference](https://code.claude.com/docs/en/settings-reference). Keys that only managed (organization) settings or `~/.claude.json` accept are never written.
 - Without `--ai`, cc-tune never picks a value. The only changes it proposes by itself are deleting keys the changelog says were removed. New settings are listed with a link to their docs, for you to decide.
+- If a file names an exact model (`model`, `advisorModel`, or `env` variables such as `ANTHROPIC_DEFAULT_OPUS_MODEL`), cc-tune tells you when the changelog announces a newer model of that family. It never changes the model. It cannot see a model chosen with `/model` and saved to your account, set in your shell, or given with `--model`, nor one named in a skill, agent or managed settings.
 - With `--ai`, cc-tune asks **your own** Claude Code (`claude -p`, no tools, no hooks, no MCP) for value suggestions. Each one must quote a changelog line word for word, name the key in that line, use a key from the reference, fit that key's type and allowed files, and differ from what you already have. Anything that fails is dropped, and cc-tune tells you how many.
 
 ## Security changes are never automatic
@@ -141,7 +142,7 @@ cc-tune install-hook        # adds a SessionStart hook to ~/.claude/settings.jso
 
 When a session starts after an update, Claude Code shows a one-line message such as
 `cc-tune: Claude Code 2.1.345: 1 change to review, 3 new settings. Run cc-tune status to see them, cc-tune apply to apply them.`
-The hook changes nothing unless you turn auto-apply on, and reminds you at most once a day.
+The hook changes nothing unless you turn auto-apply on, and reminds you at most once a day. If the changelog has no entry for your version yet, the hook looks again about once an hour, when a session starts, until it does.
 
 ```sh
 cc-tune config autoApply safe   # the hook applies non-sensitive changes itself, with a backup, and tells you how to undo
@@ -193,10 +194,10 @@ vhs docs/demo.tape            # rewrites docs/demo.gif
 
 | Path | What |
 | :- | :- |
-| `~/.cc-tune/state.json` | Last seen Claude Code version |
+| `~/.cc-tune/state.json` | The last Claude Code version whose notes were read |
 | `~/.cc-tune/pending.json` | Suggestions waiting for you |
 | `~/.cc-tune/backups/` | One folder per change set, with the original files |
-| `~/.cc-tune/cache/` | Changelog and settings reference, refreshed daily |
+| `~/.cc-tune/cache/` | Changelog and settings reference, downloaded again after a day, or sooner when the saved changelog is older than your Claude Code |
 
 `CC_TUNE_HOME` moves `~/.cc-tune`; `CLAUDE_CONFIG_DIR` is respected for `~/.claude`. If the settings reference can't be downloaded, a snapshot shipped in `data/settings-index.json` is used (`npm run update-index` refreshes it).
 

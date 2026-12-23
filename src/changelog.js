@@ -44,6 +44,17 @@ export function selectRange(releases, { from, to }) {
   });
 }
 
+// Has the changelog not caught up with this version yet? (A version it skips
+// for good is not behind: a newer release is listed.)
+export function isBehind(releases, version) {
+  return !releases.some((r) => compareVersions(r.version, version) >= 0);
+}
+
+// The newest release listed, or null.
+export function newestVersion(releases) {
+  return releases.reduce((max, r) => (max === null || compareVersions(r.version, max) > 0 ? r.version : max), null);
+}
+
 // Backticked tokens in an entry, in order, without duplicates.
 export function backtickTokens(entry) {
   const out = [];

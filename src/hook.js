@@ -6,7 +6,8 @@ import { detectClaudeVersion, compareVersions } from './version.js';
 import { getPath } from './settings.js';
 import { classifyChange } from './safety.js';
 
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 export const HOOK_MARK = 'cc-tune';
 
 export function binPath() {
@@ -100,7 +101,7 @@ function nextStep(pending) {
 
 // Runs from the SessionStart hook. Must be quick and must never break a session:
 // every failure turns into a short message, never a non-zero exit.
-export async function runHook({ env = process.env, now = Date.now(), spawnBackground = defaultSpawn } = {}) {
+export async function runHook({ env = process.env, now = Date.now(), spawnBackground = defaultSpawn, fetchImpl } = {}) {
   if (env.CC_TUNE_CHILD) return null; // our own `claude -p` run; don't recurse
   const config = loadConfig(env);
   const state = loadState(env);
@@ -115,28 +116,33 @@ export async function runHook({ env = process.env, now = Date.now(), spawnBackgr
 
   const current = detectClaudeVersion(env);
   const updated = current && (!state.lastSeenVersion || compareVersions(current, state.lastSeenVersion) > 0);
+  // The last try may not have found this version's notes yet (or may still be
+  // running in the background). Try again after an hour, not at every start.
+  const tried = state.tried?.version === current && now - Date.parse(state.tried.at) < HOUR;
 
-  if (updated) {
+  if (updated && !tried) {
     const from = state.lastSeenVersion || null;
+    saveState({ ...state, tried: { version: current, at: new Date(now).toISOString() } }, env);
+    let news = true;
     if (config.ai) {
       // claude -p is too slow for a startup hook, so analyze in the background.
-      saveState({ ...state, lastSeenVersion: current }, env);
       const args = ['check', '--ai', '--quiet', '--to', current, '--since', from || 'none'];
       if (config.autoApply === 'safe') args.push('--auto-apply-safe');
       spawnBackground(args, env);
       messages.push(`cc-tune: Claude Code ${current} is new. Reviewing its changelog in the background; run cc-tune status when you like.`);
     } else {
-      const { pending } = await runCheck({ env, to: current });
+      const { pending, read } = await runCheck({ env, to: current, fetchImpl });
+      news = read > 0 || !pending.missing;
       if (config.autoApply === 'safe') {
         const done = autoApplySafe(pending, env);
         if (done) messages.push(`cc-tune applied ${done.count} settings change${done.count > 1 ? 's' : ''} from Claude Code ${current}. Undo: cc-tune undo`);
       }
       const left = loadPending(env);
       const rest = summary(left);
-      if (rest) messages.push(`cc-tune: Claude Code ${current}: ${rest}. ${nextStep(left)}`);
+      if (rest && news) messages.push(`cc-tune: Claude Code ${current}: ${rest}. ${nextStep(left)}`);
     }
     const st = loadState(env);
-    saveState({ ...st, lastRemindedAt: new Date(now).toISOString() }, env);
+    if (news) saveState({ ...st, lastRemindedAt: new Date(now).toISOString() }, env);
   } else {
     const left = loadPending(env);
     const rest = summary(left);

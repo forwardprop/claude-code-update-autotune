@@ -93,7 +93,10 @@ function printReport(pending, c, out) {
   const notes = s.filter((x) => x.kind === 'notice');
   const range = pending.from ? `${pending.from} → ${pending.to}` : pending.to;
   out.write(`${c.bold(`Claude Code ${range}`)} ${c.dim(`(${pending.releases.length} release${pending.releases.length === 1 ? '' : 's'} read)`)}\n\n`);
-  if (s.length === 0) {
+  if (pending.missing) {
+    out.write(c.yellow(`The changelog has no entry for ${pending.missing} yet. cc-tune will read it on a later check.\n`));
+    if (s.length) out.write('\n');
+  } else if (s.length === 0) {
     out.write('Nothing in these release notes touches your settings.\n');
     out.write(`To check the settings you have now for loosened security, run ${c.cyan('cc-tune audit')}.\n`);
   }

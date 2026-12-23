@@ -3,7 +3,9 @@ import { backtickTokens } from './changelog.js';
 import { allowedScopes, notEditable, refInfo } from './reference.js';
 import { getPath, scopesSetting } from './settings.js';
 import { classifyChange } from './safety.js';
+import { compareVersions } from './version.js';
 import { SCOPES } from './paths.js';
+import { announcedModel, pinnedModels } from './models.js';
 
 export function docsLink(key) {
   return `https://code.claude.com/docs/en/settings-reference#${key.toLowerCase().replace(/\./g, '-')}`;
@@ -40,7 +42,7 @@ export function introducesSetting(entry, key) {
 
 // Build suggestions from the changelog alone. Nothing here guesses a value:
 // the only changes it proposes are deleting keys that the changelog says were removed.
-export function analyze({ releases, ref, files, effective, target = 'user' }) {
+export function analyze({ releases, modelReleases = releases, ref, files, effective, target = 'user' }) {
   const out = [];
   const seenNew = new Set();
   const seen = new Set();
@@ -120,6 +122,35 @@ export function analyze({ releases, ref, files, effective, target = 'user' }) {
           notices.set(key, n);
           push(n);
         }
+      }
+    }
+  }
+
+  // 3. New models, when a file of yours names an older one of the same family.
+  // Releases come newest first, so each pin hears about the newest model only.
+  const told = new Set();
+  const pins = pinnedModels(files);
+  for (const release of modelReleases) {
+    for (const entry of release.entries) {
+      const added = announcedModel(entry);
+      if (!added) continue;
+      for (const pin of pins) {
+        const where = `${pin.scope} ${pin.key}`;
+        if (told.has(where) || pin.model.family !== added.family || compareVersions(pin.model.version, added.version) >= 0) continue;
+        told.add(where);
+        push({
+          kind: 'notice',
+          origin: 'changelog',
+          key: pin.key,
+          pinned: pin.model.id,
+          scope: pin.scope,
+          source: { version: release.version, entry },
+          more: [],
+          reason: `Pinned to ${pin.model.id}, so you stay on it. ${added.id} is out. ${pin.follow}`,
+          docs: docsLink(pin.key.split('.')[0]),
+          sensitive: false,
+          warnings: [],
+        });
       }
     }
   }

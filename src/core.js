@@ -1,4 +1,4 @@
-import { parseChangelog, selectRange } from './changelog.js';
+import { parseChangelog, selectRange, isBehind, newestVersion } from './changelog.js';
 import { parseReference, bundledReference } from './reference.js';
 import { loadSource, CHANGELOG_URL, REFERENCE_URL } from './sources.js';
 import { readAllSettings, getPath } from './settings.js';
@@ -9,9 +9,9 @@ import { loadState, saveState, loadPending, savePending } from './state.js';
 import { commit } from './transaction.js';
 import { settingsPaths } from './paths.js';
 
-export async function loadReference({ file, env, fetchImpl } = {}) {
+export async function loadReference({ file, env, fetchImpl, maxAgeMs } = {}) {
   try {
-    const { text, from } = await loadSource({ name: 'settings-reference', url: REFERENCE_URL, file, env, fetchImpl });
+    const { text, from } = await loadSource({ name: 'settings-reference', url: REFERENCE_URL, file, env, fetchImpl, maxAgeMs });
     const ref = parseReference(text);
     if (Object.keys(ref).length >= 50 || file) return { ref, from };
   } catch (err) {
@@ -21,7 +21,7 @@ export async function loadReference({ file, env, fetchImpl } = {}) {
 }
 
 // Detect the version, read the changelog range since the last check, and
-// build suggestions. Saves them as "pending" and remembers the version.
+// build suggestions. Saves them as "pending" and remembers how far it has read.
 export async function runCheck(opts = {}) {
   const env = opts.env || process.env;
   const projectDir = opts.projectDir || process.cwd();
@@ -37,12 +37,26 @@ export async function runCheck(opts = {}) {
     return { upToDate: true, version: current, pending: loadPending(env) };
   }
 
-  const cl = await loadSource({ name: 'changelog', url: CHANGELOG_URL, file: opts.changelog, env, fetchImpl: opts.fetchImpl });
-  const releases = selectRange(parseChangelog(cl.text), { from, to: current });
-  const { ref, from: refFrom } = await loadReference({ file: opts.reference, env, fetchImpl: opts.fetchImpl });
+  // A saved copy can be older than the installed version. Then download both
+  // sources again: the settings reference saved with it is just as old.
+  const load = (maxAgeMs) => loadSource({ name: 'changelog', url: CHANGELOG_URL, file: opts.changelog, env, fetchImpl: opts.fetchImpl, maxAgeMs });
+  let cl = await load();
+  let all = parseChangelog(cl.text);
+  const stale = !opts.changelog && isBehind(all, current);
+  if (stale && cl.from !== CHANGELOG_URL) {
+    cl = await load(0);
+    all = parseChangelog(cl.text);
+  }
+  // Still no entry: it lands shortly after a release, or you are offline.
+  const missing = isBehind(all, current) ? current : null;
+  const releases = selectRange(all, { from, to: current });
+  const { ref, from: refFrom } = await loadReference({ file: opts.reference, env, fetchImpl: opts.fetchImpl, maxAgeMs: stale ? 0 : undefined });
   const { files, effective } = readAllSettings({ env, projectDir });
 
-  const ctx = { releases, ref, files, effective, target };
+  // On a first run only the current release is read, but a model pinned long ago
+  // is worth knowing about, so look for newer models in the older releases too.
+  const modelReleases = from ? releases : all.filter((r) => compareVersions(r.version, current) <= 0);
+  const ctx = { releases, modelReleases, ref, files, effective, target };
   const suggestions = analyze(ctx);
   let rejected = [];
   let aiError = null;
@@ -75,6 +89,7 @@ export async function runCheck(opts = {}) {
     createdAt: new Date().toISOString(),
     from: since,
     to: current,
+    missing,
     projectDir,
     releases: read,
     sources: { changelog: cl.from, reference: refFrom },
@@ -83,8 +98,15 @@ export async function runCheck(opts = {}) {
     aiError,
   };
   savePending(pending, env);
-  saveState({ ...state, lastSeenVersion: current, lastCheckedAt: pending.createdAt }, env);
-  return { upToDate: false, version: current, pending };
+  // Remember only what was really read, so a release whose notes were missing
+  // is picked up by a later check.
+  let seen = current;
+  if (missing) {
+    const newest = newestVersion(all);
+    seen = from && (!newest || compareVersions(from, newest) > 0) ? from : newest;
+  }
+  saveState({ ...state, lastSeenVersion: seen ?? undefined, lastCheckedAt: pending.createdAt }, env);
+  return { upToDate: false, version: current, pending, read: releases.length };
 }
 
 // Split pending suggestions into what can be applied now. A change is stale if

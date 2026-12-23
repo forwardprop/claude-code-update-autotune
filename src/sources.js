@@ -29,7 +29,7 @@ export async function loadSource({ name, url, file, env = process.env, maxAgeMs 
   }
   try {
     if (!fetchImpl) throw new Error('fetch is not available in this Node.js');
-    const res = await fetchImpl(url, { headers: { 'user-agent': 'cc-tune' } });
+    const res = await fetchImpl(url, { headers: { 'user-agent': 'cc-tune' }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     writeAtomic(cacheFile, text);
