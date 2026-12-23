@@ -3,8 +3,10 @@ name: Claude Code update watch
 # Every 30 minutes: is there a new Claude Code on npm? If not, stop right away.
 # If there is, install it and run cc-tune's tests plus scripts/compat-check.js
 # against it. When something breaks, open one issue for that version.
-# Which versions were already checked is kept in the Actions cache, so this
-# never commits to the repository.
+# When everything works, a second job refreshes data/settings-index.json from
+# the official settings reference, tests that, and commits it if it changed.
+# That file is the only thing this workflow ever commits. Which versions were
+# already checked is kept in the Actions cache.
 
 on:
   schedule:
@@ -32,6 +34,9 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+      result: ${{ steps.run.outputs.result }}
     steps:
       - name: Find the Claude Code version to check
         id: latest
@@ -142,3 +147,54 @@ jobs:
       - name: Fail the run when something broke
         if: steps.run.outputs.result == 'broken'
         run: exit 1
+
+  # Separate, so the job that installs Claude Code never holds a token that can
+  # push. This one installs nothing and runs only code from this repository.
+  refresh-list:
+    needs: watch
+    if: needs.watch.outputs.result == 'ok' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Refuses a list that looks empty, cut off or reformatted, and then fails.
+      - name: Refresh the settings list
+        run: node scripts/update-index.js --summary "$RUNNER_TEMP/summary.txt"
+
+      # Pushes made with the workflow's own token start no other workflow, so
+      # the refreshed list has to be tested here, before the commit.
+      - name: Test with the refreshed list
+        run: npm test
+
+      - name: Commit it if it changed
+        env:
+          VERSION: ${{ needs.watch.outputs.version }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet -- data/settings-index.json; then
+            echo "The settings list is up to date. Nothing to commit."
+            exit 0
+          fi
+          {
+            echo "Refresh the settings list for Claude Code $VERSION"
+            echo
+            cat "$RUNNER_TEMP/summary.txt"
+            echo
+            echo "Automatic commit by the update watch, after its tests passed:"
+            echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > "$RUNNER_TEMP/message.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F "$RUNNER_TEMP/message.txt" -- data/settings-index.json
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+          git show --stat HEAD

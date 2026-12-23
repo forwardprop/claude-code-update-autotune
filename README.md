@@ -225,14 +225,21 @@ Tests run against fixtures in `test/fixtures/` and a fake `claude` command, so t
 
 ### Checked against every Claude Code release
 
-A scheduled workflow ([claude-code-watch.yml](.github/workflows/claude-code-watch.yml)) looks for a new Claude Code version on npm every 30 minutes. When one appears, it installs that version and runs `npm test` plus `scripts/compat-check.js`, which checks that cc-tune still reads `claude --version`, still parses the live changelog and settings reference, and that `check`, `status`, `audit` and the demo commands work end to end in a throwaway folder. If anything breaks, it opens one issue titled `Claude Code <version> breaks cc-tune`. Versions already checked are remembered in the Actions cache, so the workflow makes no commits.
+A scheduled workflow ([claude-code-watch.yml](.github/workflows/claude-code-watch.yml)) looks for a new Claude Code version on npm every 30 minutes. When one appears, it installs that version and runs `npm test` plus `scripts/compat-check.js`, which checks that cc-tune still reads `claude --version`, still parses the live changelog and settings reference, and that `check`, `status`, `audit` and the demo commands work end to end in a throwaway folder. If anything breaks, it opens one issue titled `Claude Code <version> breaks cc-tune`. Versions already checked are remembered in the Actions cache.
+
+When everything works, a second job downloads the settings reference again, runs `npm test` with the refreshed list, and commits `data/settings-index.json` if a setting was added, removed or changed. These commits are made by `github-actions[bot]`, touch only that file, and use no AI; a release that needs new code still needs a person. A download that is empty, cut off or in a new format is refused, the old list stays, and the run fails. If that happens, the list is tried again with the next Claude Code version, or by hand:
+
+```sh
+npm run update-index               # refresh the list (refuses a damaged one)
+npm run update-index -- --force    # accept a very large change after looking at it
+```
 
 ```sh
 npm install -g @anthropic-ai/claude-code@<version>
 node scripts/compat-check.js <version>   # the same check, by hand
 ```
 
-GitHub may start scheduled runs late when it is busy, and turns them off after 60 days without activity in the repository; they can be turned back on from the Actions tab.
+GitHub often starts scheduled runs late (gaps of 3 to 10 hours have been normal here), and turns them off after 60 days without activity in the repository; they can be turned back on from the Actions tab.
 
 ## License
 
